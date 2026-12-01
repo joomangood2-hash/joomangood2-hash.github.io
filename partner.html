@@ -5,7 +5,7 @@
 <meta property="og:title" content="블록타운 - 부동산 경매 조각투자"><meta property="og:description" content="세금은 돌려받고, 원금은 부동산으로 지키는 벤처투자">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%23071B53%22/><text x=%2250%22 y=%2268%22 font-size=%2256%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22Arial%22 font-weight=%22900%22>B</text></svg>">
 <link rel="stylesheet" href="assets/css/style.css">
-<script src="assets/js/data.js"></script><script src="assets/js/common.js"></script>
+<script src="assets/js/config.js"></script><script src="assets/js/api.js"></script><script src="assets/js/data.js"></script><script src="assets/js/common.js"></script><script src="assets/js/app.js"></script>
 </head><body>
 <div id="hd"></div>
 <script>document.write(BT.subHero('물건 제안 · 제휴 문의','경매 물건 제안, 매각 의뢰, 사업 제휴를 기다립니다.','물건제안·제휴'))</script>
@@ -26,4 +26,4 @@
   <button class="btn btn-p btn-lg mt8" style="width:100%">접수하기</button></form></div>
 </div></section>
 <div id="ft"></div>
-<script>document.addEventListener('DOMContentLoaded',()=>{ const f=BT.$('#f'); f.onsubmit=e=>{e.preventDefault(); if(!f.checkValidity()){f.reportValidity();return;} const l=BT.S.get('bt_partner',[]); l.unshift(Object.fromEntries(new FormData(f))); BT.S.set('bt_partner',l); f.reset(); BT.toast('접수되었습니다. 검토 후 연락드리겠습니다. (데모: 브라우저에만 저장)'); }; });</script></body></html>
+<script>document.addEventListener('DOMContentLoaded',()=>{ BT.whenReady(()=>{ const f=BT.$('#f'); f.onsubmit=async e=>{e.preventDefault(); if(!f.checkValidity()){f.reportValidity();return;} const row=Object.fromEntries(new FormData(f)); try{ if(BT.backend && BT.submitPartner){ await BT.submitPartner(row); BT.toast('접수되었습니다. 검토 후 연락드리겠습니다.'); } else { const l=BT.S.get('bt_partner',[]); l.unshift(row); BT.S.set('bt_partner',l); BT.toast('접수되었습니다. 검토 후 연락드리겠습니다. (데모: 브라우저에만 저장)'); } f.reset(); }catch(ex){ BT.toast(ex.message||'접수에 실패했습니다.'); } }; }); });</script></body></html>

@@ -5,7 +5,7 @@
 <meta property="og:title" content="블록타운 - 부동산 경매 조각투자"><meta property="og:description" content="세금은 돌려받고, 원금은 부동산으로 지키는 벤처투자">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%23071B53%22/><text x=%2250%22 y=%2268%22 font-size=%2256%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22Arial%22 font-weight=%22900%22>B</text></svg>">
 <link rel="stylesheet" href="assets/css/style.css">
-<script src="assets/js/data.js"></script><script src="assets/js/common.js"></script>
+<script src="assets/js/config.js"></script><script src="assets/js/api.js"></script><script src="assets/js/data.js"></script><script src="assets/js/common.js"></script><script src="assets/js/app.js"></script>
 </head><body>
 <div id="hd"></div>
 <section class="sec alt"><div class="wrap">
@@ -31,19 +31,33 @@
 </div></section>
 <script src="https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js" async></script>
 <div id="ft"></div>
-<script>document.addEventListener('DOMContentLoaded',()=>{
+<script>document.addEventListener('DOMContentLoaded',()=>BT.whenReady(()=>{
  const f=BT.$('#f'); let checked='';
  BT.$('#agAll').onchange=e=>BT.$$('.ag').forEach(c=>c.checked=e.target.checked);
- BT.$('#dup').onclick=()=>{ const id=f.id.value.trim(), h=BT.$('#idh'); if(!/^[a-z0-9]{4,16}$/i.test(id)){h.textContent='영문/숫자 4~16자로 입력해 주세요.';h.className='help err';return;} if(BT.users().some(u=>u.id===id)){h.textContent='이미 사용 중인 아이디입니다.';h.className='help err';return;} checked=id; h.textContent='사용 가능한 아이디입니다.'; h.className='help'; h.style.color='var(--green)'; };
+ BT.$('#dup').onclick=async ()=>{ const id=f.id.value.trim(), h=BT.$('#idh'); if(!/^[a-z0-9]{4,16}$/i.test(id)){h.textContent='영문/숫자 4~16자로 입력해 주세요.';h.className='help err';return;}
+  let taken=false;
+  if(BT.backend && BT.usernameAvailable){ taken = !(await BT.usernameAvailable(id)); }
+  else taken = BT.users().some(u=>u.id===id);
+  if(taken){h.textContent='이미 사용 중인 아이디입니다.';h.className='help err';return;} checked=id; h.textContent='사용 가능한 아이디입니다.'; h.className='help'; h.style.color='var(--green)'; };
  BT.$('#cert').onclick=()=>BT.toast('데모: 본인인증이 완료된 것으로 처리됩니다.');
  BT.$('#post').onclick=()=>{ if(window.daum&&daum.Postcode){ new daum.Postcode({oncomplete:d=>{f.zip.value=d.zonecode;f.addr.value=d.roadAddress||d.jibunAddress;f.addr2.focus();}}).open(); } else { BT.toast('주소 검색을 불러오지 못했습니다. 직접 입력해 주세요.'); f.addr.focus(); } };
- f.onsubmit=e=>{ e.preventDefault(); const er=BT.$('#err'); er.textContent='';
+ f.onsubmit=async e=>{ e.preventDefault(); const er=BT.$('#err'); er.textContent='';
   for(const el of BT.$$('[required]',f)){ if(el.type==='checkbox'?!el.checked:!el.value.trim()){ er.textContent=el.type==='checkbox'?'필수 약관에 동의해 주세요.':'필수 항목을 모두 입력해 주세요.'; el.focus(); return; } }
   if(checked!==f.id.value.trim()){ er.textContent='아이디 중복확인을 해 주세요.'; return; }
   if(!/^(?=.*[A-Za-z])(?=.*\d).{8,}$/.test(f.pw.value)){ er.textContent='비밀번호는 영문과 숫자를 포함해 8자 이상이어야 합니다.'; return; }
   if(f.pw.value!==f.pw2.value){ er.textContent='비밀번호가 일치하지 않습니다.'; return; }
   const age=(Date.now()-new Date(f.birth.value))/31557600000; if(age<19){ er.textContent='만 19세 이상만 가입할 수 있습니다.'; return; }
   if(!/^01[0-9]-?\d{3,4}-?\d{4}$/.test(f.phone.value)){ er.textContent='휴대폰 번호 형식을 확인해 주세요.'; return; }
-  BT.saveUser({id:f.id.value.trim(),pw:BT.hash(f.pw.value),name:f.name.value.trim(),birth:f.birth.value,phone:f.phone.value,email:f.email.value,addr:[f.zip.value,f.addr.value,f.addr2.value].filter(Boolean).join(' '),ref:f.ref.value,mkt:f.mkt.checked,joined:new Date().toISOString().slice(0,10)});
-  BT.S.set('bt_session',f.id.value.trim()); alert('회원가입이 완료되었습니다. 블록타운에 오신 것을 환영합니다!'); location.href='mypage.html'; };
-});</script></body></html>
+  const fields={id:f.id.value.trim(),name:f.name.value.trim(),birth:f.birth.value,phone:f.phone.value,email:f.email.value,zip:f.zip.value,addr:f.addr.value,addr2:f.addr2.value,ref:f.ref.value,mkt:f.mkt.checked};
+  try{
+    if(BT.backend && BT.signUp){
+      const r=await BT.signUp(fields, f.pw.value);
+      if(!r.confirmed){ alert(r.message||'가입이 접수되었습니다. 이메일 확인 후 로그인해 주세요.'); location.href='login.html'; return; }
+    }else{
+      BT.saveUser({...fields,pw:BT.hash(f.pw.value),addr:[f.zip.value,f.addr.value,f.addr2.value].filter(Boolean).join(' '),joined:new Date().toISOString().slice(0,10)});
+      BT.S.set('bt_session',fields.id);
+    }
+    alert('회원가입이 완료되었습니다. 블록타운에 오신 것을 환영합니다!'); location.href='mypage.html';
+  }catch(ex){ er.textContent=ex.message||'회원가입에 실패했습니다.'; }
+ };
+}));</script></body></html>
