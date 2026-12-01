@@ -5,7 +5,7 @@
 <meta property="og:title" content="블록타운 - 부동산 경매 조각투자"><meta property="og:description" content="세금은 돌려받고, 원금은 부동산으로 지키는 벤처투자">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%23071B53%22/><text x=%2250%22 y=%2268%22 font-size=%2256%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22Arial%22 font-weight=%22900%22>B</text></svg>">
 <link rel="stylesheet" href="assets/css/style.css">
-<script src="assets/js/data.js"></script><script src="assets/js/common.js"></script>
+<script src="assets/js/config.js"></script><script src="assets/js/api.js"></script><script src="assets/js/data.js"></script><script src="assets/js/common.js"></script><script src="assets/js/app.js"></script>
 </head><body>
 <div id="hd"></div>
 <section class="hero"><div class="wrap">
@@ -98,7 +98,7 @@
 </div></div></section>
 <div id="ft"></div>
 <script>
-document.addEventListener('DOMContentLoaded',()=>{
+document.addEventListener('DOMContentLoaded',()=>BT.whenReady(()=>{
   BT.mountCalc(BT.$('#calcRoot'),{perf:true,cta:true,income:8000,inv:3000});
   const T=BT.track;
   BT.mountCountUp(BT.$('#cumInv'), T.repaidInvested, {duration:1800});
@@ -117,5 +117,5 @@ document.addEventListener('DOMContentLoaded',()=>{
    safe:`<h2>투자자 보호 구조</h2><ol style="margin-left:18px;line-height:1.9"><li><b>기명식 채권</b> – 투자자의 실명과 인적사항이 관계부처에 명확히 등록되어 법적 권리를 보호합니다.</li><li><b>실물 자산 기반</b> – 경매로 감정가 대비 낮게 취득한 부동산을 기초자산으로 운영·처분하여 원금을 회수하는 구조입니다.</li><li><b>만기 원금 상환</b> – 만기(3년) 시 원금 전액 상환 조건으로 발행됩니다.</li><li><b>전환권</b> – 회사 성장 시 정해진 가격에 주식으로 전환할 수 있습니다.</li><li><b>진행 투명성</b> – 낙찰·잔금·소유권이전·등기 등 진행 현황을 공지사항으로 공개합니다. (BLOCK 1호 사례: 투자자 채권보존 근저당권 설정)</li></ol><div class="risk mt16"><b>유의</b> 위 구조는 원금 손실 가능성을 완전히 제거하지 않습니다. 발행회사 신용위험, 부동산 가격 하락, 매각 지연 등의 위험이 있습니다.</div>`
   };
   BT.$$('[data-pop]').forEach(b=>b.onclick=()=>BT.modal(pops[b.dataset.pop]));
-});
+}));
 </script></body></html>

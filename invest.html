@@ -5,7 +5,7 @@
 <meta property="og:title" content="블록타운 - 부동산 경매 조각투자"><meta property="og:description" content="세금은 돌려받고, 원금은 부동산으로 지키는 벤처투자">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%23071B53%22/><text x=%2250%22 y=%2268%22 font-size=%2256%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22Arial%22 font-weight=%22900%22>B</text></svg>">
 <link rel="stylesheet" href="assets/css/style.css">
-<script src="assets/js/data.js"></script><script src="assets/js/common.js"></script>
+<script src="assets/js/config.js"></script><script src="assets/js/api.js"></script><script src="assets/js/data.js"></script><script src="assets/js/common.js"></script><script src="assets/js/app.js"></script>
 </head><body>
 <div id="hd"></div>
 <script>document.write(BT.subHero('투자 신청','온라인 신청 후 전문가 상담을 거쳐 계약 및 납입이 진행됩니다.','투자상품 › 투자 신청'))</script>
@@ -48,7 +48,7 @@
  <div class="box step hide center" data-s="3" id="done"></div>
 </div></section>
 <div id="ft"></div>
-<script>document.addEventListener('DOMContentLoaded',()=>{
+<script>document.addEventListener('DOMContentLoaded',()=>BT.whenReady(()=>{
  if(!BT.requireLogin('투자 신청은 회원 로그인 후 이용할 수 있습니다.')) return;
  const me=BT.me(), p=BT.products.find(x=>x.id===BT.qs('id'))||BT.products[0], f=BT.$('#f');
  if(p.status!=='open'){ alert('현재 모집 중인 상품이 아닙니다.'); location.href='product.html?id='+p.id; return; }
@@ -76,11 +76,14 @@
  BT.$$('[data-prev]').forEach(b=>b.onclick=()=>go(step-1));
  BT.$('#agAll').onchange=e=>BT.$$('.ag').forEach(c=>c.checked=e.target.checked);
  function review(){ const a=amt(), i=inc(), r=i?BT.calc(i,a):null;
-  BT.$('#review').innerHTML=`<dt>상품</dt><dd>${p.title}</dd><dt>투자금액</dt><dd><b>${BT.won(a)}원</b></dd><dt>예상 환급액</dt><dd>${r?BT.won(r.refund)+'원 (추정)':'연 소득 미입력'}</dd><dt>성명</dt><dd>${BT.esc(f.name.value)}</dd><dt>연락처</dt><dd>${BT.esc(f.phone.value)}</dd><dt>수령 계좌</dt><dd>${BT.esc(f.bank.value)} ${BT.esc(f.acct.value)}</dd><dt>소득 유형</dt><dd>${BT.esc(f.itype.value)}</dd><dt>만기</dt><dd>${p.maturity.replace(/-/g,'.')} (36개월)</dd>`; }
- f.onsubmit=e=>{ e.preventDefault(); if(!validStep(2)) return;
+  BT.$('#review').innerHTML=`<dt>상품</dt><dd>${p.title}</dd><dt>투자금액</dt><dd><b>${BT.won(a)}원</b></dd><dt>예상 환급액</dt><dd>${r?BT.won(r.refund)+'원 (추정)':'연 소득 미입력'}</dd><dt>성명</dt><dd>${BT.esc(f.name.value)}</dd><dt>연락처</dt><dd>${BT.esc(f.phone.value)}</dd><dt>수령 계좌</dt><dd>${BT.esc(f.bank.value)} ${BT.esc(f.acct.value)}</dd><dt>소득 유형</dt><dd>${BT.esc(f.itype.value)}</dd><dt>만기</dt><dd>${p.maturity?p.maturity.replace(/-/g,'.')+' (36개월)':'36개월'}</dd>`; }
+ f.onsubmit=async e=>{ e.preventDefault(); if(!validStep(2)) return;
   const a=amt(), i=inc(), r=i?BT.calc(i,a):null;
   const rec={id:'INV'+Date.now().toString().slice(-8), uid:me.id, pid:p.id, title:p.title, amount:a, income:i||null, refund:r?Math.round(r.refund):null, date:new Date().toISOString().slice(0,10), status:'wait', name:f.name.value, phone:f.phone.value, bank:f.bank.value, acct:f.acct.value, itype:f.itype.value, ctime:f.ctime.value};
-  const l=BT.investments(); l.unshift(rec); BT.S.set('bt_invest',l);
+  try{
+    if(BT.backend && BT.createInvestment){ Object.assign(rec, await BT.createInvestment(rec)); }
+    else { const l=BT.investments(); l.unshift(rec); BT.S.set('bt_invest',l); }
+  }catch(ex){ alert(ex.message||'신청에 실패했습니다.'); return; }
   BT.$('#done').innerHTML=`<div style="font-size:56px">✅</div><h2 style="justify-content:center">투자 신청이 접수되었습니다</h2><p class="lead-t">신청번호 <b>${rec.id}</b> · ${BT.won(a)}원</p><p style="color:var(--sub)" class="mt8">담당 전문가가 ${BT.esc(rec.ctime)}에 연락드려 투자설명서·계약 및 납입 방법을 안내해 드립니다.<br>투자금은 계약 후 (주)업타운 법인 명의 계좌로만 납입해 주세요.</p><div class="mt24" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><a class="btn btn-p btn-lg" href="mypage.html">마이페이지에서 확인</a><a class="btn btn-o btn-lg" href="products.html">다른 상품 보기</a></div>`;
   f.classList.add('hide'); go(3); };
-});</script></body></html>
+}));</script></body></html>
