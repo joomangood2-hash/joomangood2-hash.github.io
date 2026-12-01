@@ -291,3 +291,31 @@ section.sec.alt{background:var(--bg)}
 @media(max-width:1024px){.steps.s5{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:640px){.steps.s5{grid-template-columns:1fr 1fr}.hero br{display:none}.hero h1 br{display:inline}}
 .st{white-space:nowrap}.tbl td{word-break:keep-all}
+
+/* track record + count-up */
+.track{margin-top:-46px;position:relative;z-index:2;padding-bottom:8px}
+.track-box{background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);display:grid;grid-template-columns:1.3fr 1fr;overflow:hidden}
+.track-main{padding:36px 40px;background:linear-gradient(135deg,#071B53 0%,#0d2a78 60%,#1f56d6 100%);color:#fff}
+.track-main .eyebrow{color:#ffd77a;font-weight:800;font-size:13px;letter-spacing:1.2px}
+.track-main .lbl{margin-top:8px;font-size:16px;opacity:.85;font-weight:600}
+.track-main .count{font-size:52px;font-weight:900;letter-spacing:-1.5px;line-height:1.15;margin:6px 0 10px;font-variant-numeric:tabular-nums}
+.track-main .sub{opacity:.8;font-size:14.5px}
+.track-side{display:grid;grid-template-columns:1fr 1fr;padding:10px}
+.track-side a,.track-side div{padding:18px 20px;border-radius:14px;margin:6px;text-align:left}
+.track-side a:hover{background:var(--sky)}
+.track-side dt{font-size:13px;color:var(--sub);font-weight:600}
+.track-side dd{font-size:28px;font-weight:900;color:var(--navy);letter-spacing:-.5px}
+.track-side dd small{font-size:14px;font-weight:700;margin-left:2px}
+.pcard dd.neg,.prog b.neg{color:var(--red)}
+.pcard dd.hl,.prog b.hl{color:var(--blue)}
+.prod-sec-hd{display:flex;justify-content:space-between;align-items:end;gap:16px;margin:40px 0 18px;flex-wrap:wrap}
+.prod-sec-hd h3{font-size:22px;font-weight:900;color:var(--navy)}
+.prod-sec-hd p{color:var(--sub);font-size:14.5px}
+.filters button .n{display:inline-block;margin-left:4px;font-weight:800;opacity:.75}
+@media(max-width:800px){
+  .track{margin-top:-28px}
+  .track-box{grid-template-columns:1fr}
+  .track-main{padding:28px 24px}
+  .track-main .count{font-size:36px}
+  .track-side{grid-template-columns:1fr 1fr}
+}

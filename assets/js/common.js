@@ -23,9 +23,9 @@ BT.hash = s => { let h=5381; for(const c of String(s)) h=((h<<5)+h+c.charCodeAt(
 if(!BT.users().some(u=>u.id==='demo')) BT.saveUser({id:'demo',pw:BT.hash('demo1234'),name:'홍길동',phone:'010-1234-5678',email:'demo@example.com',birth:'1980-01-01',addr:'경기도 성남시 분당구 (데모)',joined:'2026-11-27',mkt:false});
 BT.investments = ()=>S.get('bt_invest',[]);
 BT.myInvestments = ()=>{ const me=BT.me(); return me? BT.investments().filter(x=>x.uid===me.id):[]; };
-BT.raisedOf = p => p.raised + BT.investments().filter(x=>x.pid===p.id && x.status!=='cancel').reduce((a,b)=>a+b.amount,0);
+BT.raisedOf = p => (p.invested||p.raised||0) + (p.status==='open'?BT.investments().filter(x=>x.pid===p.id && x.status!=='cancel').reduce((a,b)=>a+b.amount,0):0);
 BT.requireLogin = (msg)=>{ if(BT.me()) return true; alert(msg||'회원 전용 서비스입니다. 로그인 후 이용해 주세요.'); location.href='login.html?next='+encodeURIComponent(location.pathname.split('/').pop()+location.search); return false; };
-BT.statusLabel = s => ({open:['모집중','green'],soon:['모집예정','blue'],closed:['모집마감','gray']}[s]);
+BT.statusLabel = s => ({open:['모집상품','green'],run:['투자 진행중','blue'],closed:['상환완료','gold'],soon:['모집예정','blue']}[s]||['','gray']);
 
 /* ---------- 소득공제 계산 엔진 ----------
  * 조세특례제한법 제16조: 3천만원 이하 100%, 3천~5천만원 70%, 5천만원 초과 30%
@@ -173,9 +173,57 @@ document.addEventListener('DOMContentLoaded',()=>{
 });
 
 /* 상품 카드 */
-BT.productCard = p => { const [lb,cl]=BT.statusLabel(p.status); const raised=BT.raisedOf(p); const pct=Math.min(100,Math.round(raised/p.target*100));
-  return `<a class="pcard" href="product.html?id=${p.id}"><div class="thumb" style="background:${p.grad}"><div class="tag"><span class="badge ${cl}">${lb}</span><span class="badge gold">소득공제</span></div>${p.example?'<span class="ex">예시 상품</span>':''}<span class="bld">${p.icon}</span></div>
-  <div class="body"><h3>${p.title}</h3><div class="loc">${p.asset}</div>
-  <dl><div><dt>모집금액</dt><dd>${BT.man(p.target)}</dd></div><div><dt>최소 투자금</dt><dd>500만원</dd></div><div><dt>기본이율</dt><dd>연 0%</dd></div><div><dt>성과보수</dt><dd>순이익 50%</dd></div><div><dt>만기</dt><dd>3년 (36개월)</dd></div><div><dt>소득공제</dt><dd style="color:var(--blue)">최대 100%</dd></div></dl>
-  <div class="prog"><div class="row"><span>모집 ${p.start.slice(5).replace('-','.')} ~ ${p.end.slice(5).replace('-','.')}</span><b>${pct}%</b></div><div class="bar"><i style="width:${pct}%"></i></div></div></div></a>`; };
+BT.dotDate = s => s? String(s).replace(/-/g,'.') : '-';
+BT.yieldClass = y => y==null? '' : y<0? 'neg' : 'hl';
+
+BT.productCard = p => {
+  const [lb,cl]=BT.statusLabel(p.status);
+  const raised=BT.raisedOf(p);
+  const tgt=p.target||raised||1;
+  const pct=Math.min(100, Math.round(raised/tgt*100));
+  const rows=[];
+  if(p.target) rows.push(`<div><dt>모집금액</dt><dd>${BT.man(p.target)}</dd></div>`);
+  rows.push(`<div><dt>총 투자금액</dt><dd>${BT.man(p.invested||0)}</dd></div>`);
+  if(p.status==='open') rows.push(`<div><dt>최소 투자금</dt><dd>500만원</dd></div>`);
+  if(p.investDate) rows.push(`<div><dt>${p.status==='closed'?'투자일':'투자일자'}</dt><dd>${BT.dotDate(p.investDate)}</dd></div>`);
+  if(p.status==='closed' && p.sellDate) rows.push(`<div><dt>매각일자</dt><dd>${BT.dotDate(p.sellDate)}</dd></div>`);
+  if(p.status==='closed' && p.holdMonths!=null) rows.push(`<div><dt>보유기간</dt><dd>${p.holdMonths}개월</dd></div>`);
+  if(p.status==='closed' && p.yieldPct!=null) rows.push(`<div><dt>수익률</dt><dd class="${BT.yieldClass(p.yieldPct)}">${p.yieldPct}%</dd></div>`);
+  if(p.case) rows.push(`<div><dt>사건번호</dt><dd style="font-weight:700;font-size:13.5px">${BT.esc(p.case)}</dd></div>`);
+  let foot='';
+  if(p.status==='open'){
+    foot=`<div class="prog"><div class="row"><span>총 투자 ${BT.man(raised)}${p.target && raised!==p.target? ' · 모집 '+BT.man(p.target):''}</span><b>${pct}%</b></div><div class="bar"><i style="width:${pct}%"></i></div></div>`;
+  } else if(p.status==='run'){
+    foot=`<div class="prog"><div class="row"><span>투자 진행중</span><b>${BT.dotDate(p.investDate)}</b></div></div>`;
+  } else {
+    foot=`<div class="prog"><div class="row"><span>${BT.dotDate(p.investDate)} → ${BT.dotDate(p.sellDate)}</span>${p.yieldPct!=null?`<b class="${BT.yieldClass(p.yieldPct)}">${p.yieldPct}%</b>`:''}</div></div>`;
+  }
+  return `<a class="pcard" href="product.html?id=${p.id}"><div class="thumb" style="background:${p.grad}"><div class="tag"><span class="badge ${cl}">${lb}</span><span class="badge gray">${BT.esc(p.type||'')}</span></div><span class="bld">${p.icon||'🏢'}</span></div>
+  <div class="body"><h3>${BT.esc(p.title)}</h3><div class="loc">${BT.esc(p.asset||'')}</div>
+  <dl>${rows.join('')}</dl>${foot}</div></a>`;
+};
+
+/* 스크롤 진입 시 숫자 카운트업 */
+BT.mountCountUp = (el, end, {duration=1600, format}={}) => {
+  if(!el) return;
+  const fmt = format || (n => BT.man(Math.round(n)));
+  el.textContent = fmt(0);
+  const play = () => {
+    const t0=performance.now();
+    const tick=now=>{
+      const p=Math.min(1,(now-t0)/duration);
+      const e=1-Math.pow(1-p,3);
+      el.textContent=fmt(end*e);
+      if(p<1) requestAnimationFrame(tick);
+      else el.textContent=fmt(end);
+    };
+    requestAnimationFrame(tick);
+  };
+  if(!('IntersectionObserver' in window)){ play(); return; }
+  const io=new IntersectionObserver(ents=>{
+    if(ents.some(e=>e.isIntersecting)){ io.disconnect(); play(); }
+  },{threshold:0.35, rootMargin:'0px 0px -8% 0px'});
+  io.observe(el);
+};
+
 })();
