@@ -68,7 +68,10 @@
       const sb = await client();
       return unwrap(await sb.auth.signUp({
         email, password,
-        options: { data: { username, name, phone, birth, zip, addr, addr2, ref, mkt: !!mkt } }
+        options: {
+          emailRedirectTo: 'https://joomangood2-hash.github.io/login.html',
+          data: { username, name, phone, birth, zip, addr, addr2, ref, mkt: !!mkt }
+        }
       }));
     },
     async signIn(email, password){

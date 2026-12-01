@@ -22,6 +22,7 @@
  </div></div></section>
 <div id="ft"></div>
 <script>document.addEventListener('DOMContentLoaded',()=>BT.whenReady(()=>{
+ if(BT.backend && BT.me()){ location.href=BT.qs('next')||'mypage.html'; return; }
  const f=BT.$('#f'); const sv=localStorage.getItem('bt_saveid'); if(sv){f.id.value=sv;f.save.checked=true;}
  f.onsubmit=async e=>{e.preventDefault(); BT.$('#err').textContent='';
   const er=await Promise.resolve(BT.login(f.id.value.trim(),f.pw.value));
