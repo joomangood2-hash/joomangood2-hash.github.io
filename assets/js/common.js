@@ -14,6 +14,11 @@ const S = {
   set(k,v){ localStorage.setItem(k,JSON.stringify(v)); }
 };
 BT.S=S;
+BT._ready=false; BT._readyQ=[];
+BT.whenReady=fn=>{ if(BT._ready) fn(); else BT._readyQ.push(fn); };
+BT._signalReady=()=>{ BT._ready=true; const q=BT._readyQ.splice(0); q.forEach(fn=>{ try{fn()}catch(e){console.error(e);} }); };
+setTimeout(()=>{ if(!BT._ready){ console.warn('BT.whenReady fallback'); BT._signalReady(); } }, 8000);
+
 BT.users = ()=>S.get('bt_users',[]);
 BT.me = ()=>{ const id=S.get('bt_session',null); return id? BT.users().find(u=>u.id===id)||null : null; };
 BT.saveUser = u => { const us=BT.users(); const i=us.findIndex(x=>x.id===u.id); if(i>=0) us[i]=u; else us.push(u); S.set('bt_users',us); };
@@ -169,7 +174,7 @@ BT.modal = (html)=>{ let m=$('#bt-modal'); if(!m){ m=document.createElement('div
   $('.mc',m).innerHTML=html; m.classList.add('open'); };
 BT.subHero = (title,desc,crumb)=>`<section class="sub-hero"><div class="wrap"><div class="crumb">HOME › ${crumb||title}</div><h1>${title}</h1>${desc?`<p>${desc}</p>`:''}</div></section>`;
 document.addEventListener('DOMContentLoaded',()=>{
-  const h=$('#hd'), f=$('#ft'); if(h) h.outerHTML=header(); if(f) f.outerHTML=footer();
+  BT.whenReady(()=>{ const h=$('#hd'), f=$('#ft'); if(h) h.outerHTML=header(); if(f) f.outerHTML=footer(); });
 });
 
 /* 상품 카드 */
