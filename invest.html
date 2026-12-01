@@ -52,14 +52,15 @@
  if(!BT.requireLogin('투자 신청은 회원 로그인 후 이용할 수 있습니다.')) return;
  const me=BT.me(), p=BT.products.find(x=>x.id===BT.qs('id'))||BT.products[0], f=BT.$('#f');
  if(p.status!=='open'){ alert('현재 모집 중인 상품이 아닙니다.'); location.href='product.html?id='+p.id; return; }
- const remain=p.target-BT.raisedOf(p);
- BT.$('#pinfo').innerHTML=`<div><b style="color:var(--navy);font-size:18px">${p.title}</b> ${p.example?'<span class="badge red">예시</span>':''}<div style="color:var(--sub);font-size:14px">${p.asset} · 잔여 모집금액 ${BT.man(remain)}</div></div><a class="btn btn-o btn-sm" href="product.html?id=${p.id}">상품 보기</a>`;
+ const remain=(p.target||0)-BT.raisedOf(p);
+ const remainTxt=remain>0?('잔여 모집금액 '+BT.man(remain)):('총 투자금액 '+BT.man(p.invested||0)+(p.target?' · 모집 '+BT.man(p.target):''));
+ BT.$('#pinfo').innerHTML=`<div><b style="color:var(--navy);font-size:18px">${p.title}</b><div style="color:var(--sub);font-size:14px">${p.asset} · ${remainTxt}</div></div><a class="btn btn-o btn-sm" href="product.html?id=${p.id}">상품 보기</a>`;
  const fm=el=>el.addEventListener('input',()=>{const v=el.value.replace(/[^0-9]/g,'');el.value=v?Number(v).toLocaleString():'';pre();});
  fm(f.amt); fm(f.inc);
  f.amt.value=Number(BT.qs('amt')||3000).toLocaleString(); if(BT.qs('inc')) f.inc.value=Number(BT.qs('inc')).toLocaleString();
  f.name.value=me.name||''; f.phone.value=me.phone||''; f.email.value=me.email||''; f.addr.value=me.addr||''; f.birth.value=me.birth||'';
  const amt=()=>(parseFloat(f.amt.value.replace(/[^0-9]/g,''))||0)*1e4, inc=()=>(parseFloat(f.inc.value.replace(/[^0-9]/g,''))||0)*1e4;
- function amtErr(){ const a=amt(); if(a<BT.MIN_INVEST) return '최소 투자금액은 500만원입니다.'; if(a%BT.UNIT_INVEST) return '100만원 단위로 입력해 주세요.'; if(a>remain) return '잔여 모집금액('+BT.man(remain)+')을 초과했습니다.'; return ''; }
+ function amtErr(){ const a=amt(); if(a<BT.MIN_INVEST) return '최소 투자금액은 500만원입니다.'; if(a%BT.UNIT_INVEST) return '100만원 단위로 입력해 주세요.'; if(remain>0 && a>remain) return '잔여 모집금액('+BT.man(remain)+')을 초과했습니다.'; return ''; }
  function pre(){ const e=amtErr(), h=BT.$('#amtHelp'); h.textContent=e; h.className='help'+(e?' err':''); const a=amt(), i=inc();
   if(e){BT.$('#pre').innerHTML='투자금액을 확인해 주세요.';return;}
   let s=`투자금액 <b>${BT.man(a)}</b> · 소득공제 대상액 <b>${BT.man(BT.deductionRaw(a))}</b>`;

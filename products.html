@@ -8,15 +8,28 @@
 <script src="assets/js/data.js"></script><script src="assets/js/common.js"></script>
 </head><body>
 <div id="hd"></div>
-<script>document.write(BT.subHero('투자상품','경매 취득 부동산 기반 성과연동형 전환사채(CB) · 최소 투자금 500만원','투자상품'))</script>
+<script>document.write(BT.subHero('투자상품','실제 포트폴리오 · 모집상품 최소 투자금 500만원','투자상품'))</script>
 <section class="sec"><div class="wrap">
-  <div class="risk" style="margin-bottom:24px;background:#fffbea;border-color:#f0dca6;color:#6b5312"><b style="color:#9a6b00">안내</b> 현재 표시된 상품은 사이트 화면 구성을 위한 <b>예시 데이터</b>이며 실제 모집 중인 상품이 아닙니다. 상품 상세 정보는 회원 로그인 후 확인할 수 있습니다.</div>
-  <div class="filters" id="flt"><button data-f="all" class="on">전체</button><button data-f="open">모집중</button><button data-f="soon">모집예정</button><button data-f="closed">모집마감</button></div>
+  <p style="color:var(--sub);margin-bottom:20px">표시된 금액·일자·수익률은 당사 상품명세서의 실제 수치입니다. 수익률은 명세서상 연환산 값이며, 과거 실적이 미래의 수익을 보장하지 않습니다.</p>
+  <div class="filters" id="flt"></div>
+  <div class="search" id="searchBox" style="display:none"><input id="q" placeholder="상품명, 물건, 사건번호 검색"><button class="btn btn-p" id="qs">검색</button></div>
   <div class="grid g3" id="list"></div>
 </div></section>
 <div id="ft"></div>
 <script>document.addEventListener('DOMContentLoaded',()=>{
- const draw=f=>{ const ps=BT.products.filter(p=>f==='all'||p.status===f); BT.$('#list').innerHTML=ps.length?ps.map(BT.productCard).join(''):'<div class="empty" style="grid-column:1/-1">해당 상품이 없습니다.</div>'; };
- BT.$$('#flt button').forEach(b=>b.onclick=()=>{BT.$$('#flt button').forEach(x=>x.classList.remove('on'));b.classList.add('on');draw(b.dataset.f);});
- draw('all');
+ const T=BT.track;
+ const tabs=[['open','모집상품',T.openCount],['run','투자 진행중',T.runningCount],['closed','상환완료',T.repaidCount],['all','전체',BT.products.length]];
+ const qtab=BT.qs('tab')||'open';
+ let cur=tabs.some(t=>t[0]===qtab)?qtab:'open', q='';
+ BT.$('#flt').innerHTML=tabs.map(([f,l,n])=>`<button data-f="${f}" class="${f===cur?'on':''}">${l}<span class="n">${n}</span></button>`).join('');
+ const draw=()=>{
+  BT.$('#searchBox').style.display=cur==='closed'||cur==='all'?'flex':'none';
+  let ps=BT.products.filter(p=>cur==='all'||p.status===cur);
+  if(q){ const k=q.toLowerCase(); ps=ps.filter(p=>((p.title||'')+(p.asset||'')+(p.case||'')).toLowerCase().includes(k)); }
+  BT.$('#list').innerHTML=ps.length?ps.map(BT.productCard).join(''):'<div class="empty" style="grid-column:1/-1">해당 상품이 없습니다.</div>';
+ };
+ BT.$$('#flt button').forEach(b=>b.onclick=()=>{BT.$$('#flt button').forEach(x=>x.classList.remove('on'));b.classList.add('on');cur=b.dataset.f; history.replaceState(null,'','?tab='+cur); draw();});
+ const go=()=>{q=(BT.$('#q').value||'').trim(); draw();};
+ BT.$('#qs').onclick=go; BT.$('#q').onkeydown=e=>{if(e.key==='Enter')go();};
+ draw();
 });</script></body></html>
