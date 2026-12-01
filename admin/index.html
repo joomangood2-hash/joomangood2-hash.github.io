@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>관리자 | 블록타운</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%23071B53%22/><text x=%2250%22 y=%2268%22 font-size=%2256%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22Arial%22 font-weight=%22900%22>B</text></svg>">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="admin.css">
+<script src="../assets/js/config.js"></script>
+<script src="../assets/js/api.js"></script>
+<script src="admin.js" defer></script>
+</head>
+<body class="admin">
+<!-- 설정 안내 (키 없음) -->
+<div id="setup" class="gate hide">
+  <div class="gate-card setup">
+    <div class="brand"><b>블록타운</b><small>ADMIN · (주)업타운</small></div>
+    <h1>백엔드 연결이 필요합니다</h1>
+    <p class="lead">관리자 페이지는 Supabase 프로젝트 URL과 anon 공개 키가 있어야 동작합니다. 공개 사이트는 그대로 목업으로 유지됩니다.</p>
+    <ol>
+      <li>https://supabase.com 에서 무료 계정을 만들고 프로젝트를 생성합니다.</li>
+      <li>SQL Editor에서 <code>backend/schema.sql</code> 을 실행한 뒤 <code>backend/seed.sql</code> 을 실행합니다.</li>
+      <li>Authentication에서 관리자 이메일을 회원가입(또는 Invite)합니다.</li>
+      <li>SQL Editor에서 <code>update public.profiles set role='admin' where email='관리자이메일';</code> 을 실행합니다.</li>
+      <li><code>site/assets/js/config.js</code> 에 Project URL과 anon public 키를 넣습니다.</li>
+    </ol>
+    <p class="lead">자세한 키 이름과 위치는 <code>backend/README.md</code> 를 참고하세요. service_role 키는 이 페이지에 넣지 마세요.</p>
+    <a class="btn btn-p" href="../index.html">공개 사이트로</a>
+  </div>
+</div>
+
+<!-- 로그인 -->
+<div id="login" class="gate hide">
+  <div class="gate-card">
+    <div class="brand"><b>블록타운</b><small>ADMIN · (주)업타운</small></div>
+    <h1>관리자 로그인</h1>
+    <p class="lead">관리자 권한이 부여된 계정만 입장할 수 있습니다.</p>
+    <form id="loginForm">
+      <div class="f"><label>이메일</label><input type="email" name="email" required autocomplete="username"></div>
+      <div class="f"><label>비밀번호</label><input type="password" name="password" required autocomplete="current-password"></div>
+      <div class="err" id="loginErr"></div>
+      <button class="btn btn-p" type="submit">로그인</button>
+    </form>
+  </div>
+</div>
+
+<!-- 본문 -->
+<div id="app" class="shell hide">
+  <aside class="side" id="side">
+    <div class="brand"><b>블록타운</b><small>관리자 콘솔</small></div>
+    <nav id="nav">
+      <button data-view="dash" class="on">대시보드</button>
+      <button data-view="products">상품 관리</button>
+      <button data-view="investments">투자 신청 <span class="n" id="nInv">0</span></button>
+      <button data-view="members">회원</button>
+      <button data-view="inquiries">1:1 문의 <span class="n" id="nInq">0</span></button>
+      <button data-view="notices">공지사항</button>
+      <button data-view="faqs">FAQ</button>
+      <button data-view="partners">제휴·물건제안 <span class="n" id="nPar">0</span></button>
+      <button data-view="tax">서류 요청</button>
+    </nav>
+    <div class="who">
+      <b id="whoName">관리자</b>
+      <span id="whoEmail"></span>
+      <button class="btn btn-o btn-sm" id="logout" style="margin-top:10px;width:100%;color:#071B53">로그아웃</button>
+    </div>
+  </aside>
+  <div class="main">
+    <button class="menu-btn" id="menuBtn" aria-label="메뉴">☰</button>
+    <div id="view"></div>
+  </div>
+</div>
+</body>
+</html>
