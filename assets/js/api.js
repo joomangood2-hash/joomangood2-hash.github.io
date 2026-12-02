@@ -224,8 +224,9 @@
         body: row.body,
         status: 'new'
       };
-      const rows = unwrap(await sb.from('partner_inquiries').insert(payload).select());
-      return rows[0];
+      // insert only — anon has INSERT but not SELECT, so RETURNING/.select() is blocked by RLS
+      unwrap(await sb.from('partner_inquiries').insert(payload));
+      return payload;
     },
     async listAll(){
       const sb = await client();
