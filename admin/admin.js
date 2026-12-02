@@ -21,7 +21,19 @@
   function badgeInv(st){ const x=BTAPI.INV_STATUS[st]||{label:st,cls:'gray'}; return `<span class="badge ${x.cls}">${x.label}</span>`; }
   function badgePar(st){ const x=BTAPI.PARTNER_STATUS[st]||{label:st,cls:'gray'}; return `<span class="badge ${x.cls}">${x.label}</span>`; }
 
-  function go(name){
+  function viewFromHash(){
+    const h = (location.hash||'').replace(/^#/,'').split('?')[0].trim();
+    return (h && views[h]) ? h : 'dash';
+  }
+
+  let shownView = null;
+  function go(name, opts){
+    opts = opts || {};
+    if(!views[name]) name = 'dash';
+    const cur = (location.hash||'').replace(/^#/,'').split('?')[0];
+    if(cur !== name) location.hash = name;
+    if(opts.fromHash && shownView === name) return;
+    shownView = name;
     $$('#nav button').forEach(b=>b.classList.toggle('on', b.dataset.view===name));
     $('#side').classList.remove('open');
     const fn = views[name] || views.dash;
@@ -452,6 +464,109 @@
   };
 
   /* ---------- bind / refresh ---------- */
+  function koPasswordError(e){
+    const raw = errMsg(e);
+    const code = (e && (e.code || (e.details && e.details.code))) || '';
+    const t = (String(raw)+' '+String(code)).toLowerCase();
+    if(/[가-힣]/.test(raw) && !/reauth|nonce|current.?password/.test(t)) return raw;
+    if(/do not match|mismatch|일치하지/.test(t)) return '새 비밀번호가 서로 일치하지 않습니다.';
+    if(/at least|too short|weak.?password|password should be|minimum/.test(t)) return '비밀번호는 8자 이상이어야 합니다.';
+    if(/same as|different from the old|same_password|same password/.test(t)) return '새 비밀번호는 기존 비밀번호와 달라야 합니다.';
+    if(/leaked|pwned|compromised/.test(t)) return '유출된 것으로 확인된 비밀번호는 사용할 수 없습니다. 다른 비밀번호를 입력해 주세요.';
+    if(/reauth|nonce/.test(t)) return '보안을 위해 추가 확인이 필요합니다. 이메일로 받은 확인 코드를 입력해 주세요.';
+    if(/current.?password/.test(t)) return '현재 비밀번호를 입력해 주세요.';
+    if(/invalid.?login|invalid.?credentials|wrong.?password|incorrect/.test(t)) return '현재 비밀번호가 올바르지 않습니다.';
+    if(/session missing|not authenticated|jwt expired|로그인/.test(t)) return '로그인이 만료되었습니다. 다시 로그인해 주세요.';
+    if(/rate.?limit|too many/.test(t)) return '요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.';
+    if(/network|failed to fetch/.test(t)) return '네트워크 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.';
+    return raw && raw !== '오류가 발생했습니다.' ? ('비밀번호 변경에 실패했습니다. ' + raw) : '비밀번호 변경에 실패했습니다.';
+  }
+
+  function needsReauth(e){
+    const t = (errMsg(e)+' '+((e && (e.code || (e.details && e.details.code)))||'')).toLowerCase();
+    return /reauth|nonce|recently logged|secure password/.test(t);
+  }
+  function needsCurrentPassword(e){
+    const t = (errMsg(e)+' '+((e && (e.code || (e.details && e.details.code)))||'')).toLowerCase();
+    return /current.?password/.test(t);
+  }
+
+  views.password = async () => {
+    return `<div class="top"><div><h1>비밀번호 변경</h1><p>로그인한 관리자 계정의 비밀번호를 변경합니다.</p></div></div>
+      <div class="panel pw-panel">
+        <form id="passwordForm">
+          <div class="f">
+            <label for="new-password">새 비밀번호</label>
+            <input id="new-password" type="password" autocomplete="new-password" minlength="8" required>
+          </div>
+          <div class="f">
+            <label for="new-password-confirm">새 비밀번호 확인</label>
+            <input id="new-password-confirm" type="password" autocomplete="new-password" minlength="8" required>
+          </div>
+          <div class="f hide" id="nonceWrap">
+            <label for="password-nonce">이메일로 받은 확인 코드</label>
+            <input id="password-nonce" type="text" autocomplete="one-time-code" inputmode="numeric">
+            <p class="hint">보안을 위해 확인 코드를 이메일로 보냈습니다. 받은 코드를 입력한 뒤 다시 변경해 주세요.</p>
+          </div>
+          <div class="f hide" id="currentPwWrap">
+            <label for="current-password">현재 비밀번호</label>
+            <input id="current-password" type="password" autocomplete="current-password">
+          </div>
+          <div class="err" id="passwordErr"></div>
+          <div class="ok hide" id="passwordOk"></div>
+          <button class="btn btn-p" type="submit" id="changePasswordBtn">비밀번호 변경</button>
+        </form>
+      </div>`;
+  };
+
+  async function changeAdminPassword(ev){
+    ev.preventDefault();
+    const errEl = $('#passwordErr');
+    const okEl = $('#passwordOk');
+    const btn = $('#changePasswordBtn');
+    errEl.textContent = '';
+    okEl.textContent = '';
+    okEl.classList.add('hide');
+    const pw = ($('#new-password')||{}).value || '';
+    const pw2 = ($('#new-password-confirm')||{}).value || '';
+    if(pw.length < 8 || pw2.length < 8){
+      errEl.textContent = '비밀번호는 8자 이상이어야 합니다.';
+      return;
+    }
+    if(pw !== pw2){
+      errEl.textContent = '새 비밀번호가 서로 일치하지 않습니다.';
+      return;
+    }
+    const payload = { password: pw };
+    const nonce = (($('#password-nonce')||{}).value || '').trim();
+    const current = (($('#current-password')||{}).value || '');
+    if(nonce) payload.nonce = nonce;
+    if(current) payload.current_password = current;
+    btn.disabled = true;
+    try{
+      await BTAPI.auth.updatePassword(payload);
+      okEl.textContent = '비밀번호가 변경되었습니다';
+      okEl.classList.remove('hide');
+      $('#new-password').value = '';
+      $('#new-password-confirm').value = '';
+      if($('#password-nonce')) $('#password-nonce').value = '';
+      if($('#current-password')) $('#current-password').value = '';
+    }catch(e){
+      if(needsReauth(e)){
+        try{ await BTAPI.auth.reauthenticate(); }catch(re){ /* still show the nonce field */ }
+        $('#nonceWrap').classList.remove('hide');
+        errEl.textContent = koPasswordError(e);
+      }else if(needsCurrentPassword(e)){
+        $('#currentPwWrap').classList.remove('hide');
+        errEl.textContent = koPasswordError(e);
+      }else{
+        errEl.textContent = koPasswordError(e);
+      }
+    }finally{
+      btn.disabled = false;
+    }
+  }
+
   function bind(name){
     if(name==='products'){
       drawProducts();
@@ -494,6 +609,9 @@
         catch(e){ toast(errMsg(e)); }
       });
     }
+    if(name==='password'){
+      $('#passwordForm').onsubmit = changeAdminPassword;
+    }
   }
 
   async function refreshAll(){
@@ -533,7 +651,7 @@
       $('#whoEmail').textContent = profile.email || '';
       $('#app').classList.remove('hide');
       try{ await refreshAll(); }catch(e){ console.warn(e); }
-      go('dash');
+      go(viewFromHash());
     }catch(e){
       $('#login').classList.remove('hide');
       $('#loginErr').textContent = errMsg(e);
@@ -559,6 +677,10 @@
     $('#logout').onclick = async ()=>{ await BTAPI.auth.signOut(); location.reload(); };
     $$('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.view));
     $('#menuBtn').onclick=()=>$('#side').classList.toggle('open');
+    window.addEventListener('hashchange', ()=>{
+      if($('#app').classList.contains('hide')) return;
+      go(viewFromHash(), { fromHash:true });
+    });
     boot();
   });
 })();

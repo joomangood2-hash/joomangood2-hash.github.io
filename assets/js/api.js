@@ -102,7 +102,18 @@
       if(error) throw error;
       return !!data;
     },
-    onAuth(cb){ client().then(sb => sb.auth.onAuthStateChange((_e, session) => cb(session))); }
+    onAuth(cb){ client().then(sb => sb.auth.onAuthStateChange((_e, session) => cb(session))); },
+    async updatePassword({ password, nonce, current_password }){
+      const sb = await client();
+      const body = { password };
+      if(nonce) body.nonce = nonce;
+      if(current_password) body.current_password = current_password;
+      return unwrap(await sb.auth.updateUser(body));
+    },
+    async reauthenticate(){
+      const sb = await client();
+      return unwrap(await sb.auth.reauthenticate());
+    }
   };
 
   const products = {
