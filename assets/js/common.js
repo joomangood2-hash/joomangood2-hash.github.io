@@ -25,7 +25,11 @@ BT.saveUser = u => { const us=BT.users(); const i=us.findIndex(x=>x.id===u.id); 
 BT.login = (id,pw)=>{ const u=BT.users().find(x=>x.id===id); if(!u) return '등록되지 않은 아이디입니다.'; if(u.pw!==BT.hash(pw)) return '비밀번호가 일치하지 않습니다.'; S.set('bt_session',u.id); return null; };
 BT.logout = ()=>{ localStorage.removeItem('bt_session'); location.href='index.html'; };
 BT.hash = s => { let h=5381; for(const c of String(s)) h=((h<<5)+h+c.charCodeAt(0))|0; return 'h'+(h>>>0).toString(16); }; // 목업용(실서비스는 서버 해시 필요)
-if(!BT.users().some(u=>u.id==='demo')) BT.saveUser({id:'demo',pw:BT.hash('demo1234'),name:'홍길동',phone:'010-1234-5678',email:'demo@example.com',birth:'1980-01-01',addr:'경기도 성남시 분당구 (데모)',joined:'2026-11-27',mkt:false});
+(function(){
+  const us = BT.users().filter(u => u.id!=='demo' && u.email!=='demo@example.com');
+  if(us.length !== BT.users().length) S.set('bt_users', us);
+  if(S.get('bt_session', null)==='demo') localStorage.removeItem('bt_session');
+})();
 BT.investments = ()=>S.get('bt_invest',[]);
 BT.myInvestments = ()=>{ const me=BT.me(); return me? BT.investments().filter(x=>x.uid===me.id):[]; };
 BT.raisedOf = p => (p.invested||p.raised||0) + (p.status==='open'?BT.investments().filter(x=>x.pid===p.id && x.status!=='cancel').reduce((a,b)=>a+b.amount,0):0);

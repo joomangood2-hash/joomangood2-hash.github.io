@@ -18,7 +18,6 @@
   <div class="links"><a href="#" id="findId">아이디 찾기</a>|<a href="#" id="findPw">비밀번호 찾기</a>|<a href="join.html"><b>회원가입</b></a></div>
   <div style="text-align:center;margin-top:26px;color:var(--sub);font-size:13.5px">간편계정으로 로그인</div>
   <div class="sns"><button class="kakao" data-sns>카카오 로그인</button><button class="naver" data-sns>네이버 로그인</button></div>
-  <p class="note center">데모 계정: <b>demo</b> / <b>demo1234</b></p>
  </div></div></section>
 <div id="ft"></div>
 <script>document.addEventListener('DOMContentLoaded',()=>BT.whenReady(()=>{
@@ -33,5 +32,5 @@
  BT.$('#findId').onclick=e=>{e.preventDefault();BT.modal(`<h2>아이디 찾기</h2><div class="f"><label>이름</label><input id="fn"></div><div class="f"><label>휴대폰 번호</label><input id="fp" placeholder="010-0000-0000"></div><button class="btn btn-p" id="fgo">찾기</button><p id="fr" class="mt16"></p>`);
   BT.$('#fgo').onclick=()=>{const u=BT.users().find(x=>x.name===BT.$('#fn').value.trim()&&x.phone.replace(/-/g,'')===BT.$('#fp').value.replace(/-/g,''));BT.$('#fr').innerHTML=u?`회원님의 아이디는 <b>${BT.esc(u.id.slice(0,Math.max(2,u.id.length-2)))}**</b> 입니다.`:'일치하는 회원 정보가 없습니다.';};};
  BT.$('#findPw').onclick=e=>{e.preventDefault();BT.modal(`<h2>비밀번호 찾기</h2><div class="f"><label>아이디</label><input id="pi"></div><div class="f"><label>휴대폰 번호</label><input id="pp"></div><button class="btn btn-p" id="pgo">임시 비밀번호 발급</button><p id="pr" class="mt16"></p>`);
-  BT.$('#pgo').onclick=()=>{const u=BT.users().find(x=>x.id===BT.$('#pi').value.trim()&&x.phone.replace(/-/g,'')===BT.$('#pp').value.replace(/-/g,''));if(!u){BT.$('#pr').textContent='일치하는 회원 정보가 없습니다.';return;}const t='bt'+Math.random().toString(36).slice(2,8);u.pw=BT.hash(t);BT.saveUser(u);BT.$('#pr').innerHTML=`임시 비밀번호: <b>${t}</b><br><small>(데모: 실서비스에서는 휴대폰 본인인증 후 문자로 발송)</small>`;};};
+  BT.$('#pgo').onclick=()=>{const u=BT.users().find(x=>x.id===BT.$('#pi').value.trim()&&x.phone.replace(/-/g,'')===BT.$('#pp').value.replace(/-/g,''));if(!u){BT.$('#pr').textContent='일치하는 회원 정보가 없습니다.';return;}const t='bt'+Math.random().toString(36).slice(2,8);u.pw=BT.hash(t);BT.saveUser(u);BT.$('#pr').innerHTML=`임시 비밀번호: <b>${t}</b><br><small>로그인 후 비밀번호를 변경해 주세요.</small>`;};};
 }));</script></body></html>
