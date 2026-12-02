@@ -69,7 +69,7 @@
       return unwrap(await sb.auth.signUp({
         email, password,
         options: {
-          emailRedirectTo: 'https://joomangood2-hash.github.io/login.html',
+          emailRedirectTo: location.origin + '/login.html',
           data: { username, name, phone, birth, zip, addr, addr2, ref, mkt: !!mkt }
         }
       }));
