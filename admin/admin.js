@@ -65,9 +65,9 @@
     const recentInv = cache.investments.slice(0,8);
     const recentQ = cache.inquiries.filter(x=>x.status==='open').slice(0,5);
     return `
-      <div class="top"><div><h1>대시보드</h1><p>상환완료 상품의 총 투자금액 합계가 누적 상환금액으로 자동 집계됩니다.</p></div></div>
+      <div class="top"><div><h1>대시보드</h1><p>상환완료 상품의 총 투자금액 합계가 누적 투자금액으로 자동 집계됩니다.</p></div></div>
       <div class="kpis">
-        <div class="kpi"><dt>누적 상환금액</dt><dd>${esc(man(t.repaid_invested||0))}</dd></div>
+        <div class="kpi"><dt>누적 투자금액</dt><dd>${esc(man(t.repaid_invested||0))}</dd></div>
         <div class="kpi"><dt>상환완료</dt><dd>${t.repaid_count||0}<small>건</small></dd></div>
         <div class="kpi"><dt>모집상품</dt><dd>${t.open_count||0}<small>건</small></dd></div>
         <div class="kpi"><dt>투자 진행중</dt><dd>${t.running_count||0}<small>건</small></dd></div>
@@ -121,7 +121,7 @@
     cache.products = await BTAPI.products.list();
     const st = new URLSearchParams(location.hash.split('?')[1]||'').get('st') || 'all';
     return `
-      <div class="top"><div><h1>상품 관리</h1><p>모집상품 · 투자 진행중 · 상환완료. 상환완료 상품의 총 투자금액이 누적 상환금액에 합산됩니다.</p></div>
+      <div class="top"><div><h1>상품 관리</h1><p>모집상품 · 투자 진행중 · 상환완료. 상환완료 상품의 총 투자금액이 누적 투자금액에 합산됩니다.</p></div>
         <button class="btn btn-p" id="newProd" style="width:auto">새 상품</button></div>
       <div class="panel">
         <div class="toolbar">

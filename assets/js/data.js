@@ -11,7 +11,7 @@ BT.company = {
 BT.MIN_INVEST = 5000000; // 최소 투자금액 500만원
 BT.UNIT_INVEST = 1000000;
 
-/* 실제 포트폴리오(상품명세서). 누적 상환금액(repaidInvested)은 표시용 고정값이며, 상환완료 행의 invested 합계와 별도. */
+/* 실제 포트폴리오(상품명세서). 누적 투자금액(repaidInvested)은 표시용 고정값이며, 상환완료 행의 invested 합계와 별도. */
 BT.track = {
   "repaidInvested": 19540000000,
   "repaidCount": 83,
