@@ -235,4 +235,27 @@ BT.mountCountUp = (el, end, {duration=1600, format}={}) => {
   io.observe(el);
 };
 
+
+BT.bindZoom = () => {
+  document.addEventListener('click', e => {
+    const a = e.target.closest('[data-zoom]');
+    if(!a) return;
+    e.preventDefault();
+    const src = a.getAttribute('data-zoom') || a.getAttribute('href');
+    const img = a.querySelector('img');
+    const alt = (img && img.alt) || '';
+    const lb = document.createElement('div');
+    lb.className = 'lightbox';
+    lb.setAttribute('role', 'dialog');
+    lb.setAttribute('aria-modal', 'true');
+    lb.innerHTML = '<img src="'+src+'" alt="'+BT.esc(alt)+'"><button type="button" class="lb-close" aria-label="닫기">×</button>';
+    const close = () => { lb.remove(); document.body.style.overflow = ''; };
+    lb.addEventListener('click', ev => { if(ev.target === lb || ev.target.classList.contains('lb-close')) close(); });
+    document.addEventListener('keydown', function esc(ev){ if(ev.key === 'Escape'){ close(); document.removeEventListener('keydown', esc); } });
+    document.body.style.overflow = 'hidden';
+    document.body.appendChild(lb);
+  });
+};
+document.addEventListener('DOMContentLoaded', () => BT.bindZoom());
+
 })();
