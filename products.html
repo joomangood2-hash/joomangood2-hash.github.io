@@ -8,21 +8,32 @@
 <script src="assets/js/config.js"></script><script src="assets/js/api.js"></script><script src="assets/js/data.js"></script><script src="assets/js/common.js"></script><script src="assets/js/app.js"></script>
 </head><body>
 <div id="hd"></div>
-<script>document.write(BT.subHero('투자상품','실제 포트폴리오 · 모집상품 최소 투자금 500만원','투자상품'))</script>
+<script>document.write(BT.subHero('투자상품','모집상품 · 투자진행중 · 상환완료 · 최소 투자금 500만원','투자상품'))</script>
 <section class="sec"><div class="wrap">
   <p style="color:var(--sub);margin-bottom:20px">표시된 금액·일자·수익률은 당사 상품명세서의 실제 수치입니다. 수익률은 명세서상 연환산 값이며, 과거 실적이 미래의 수익을 보장하지 않습니다.</p>
   <div class="filters" id="flt"></div>
+  <p class="tab-desc" id="tabDesc"></p>
+  <div id="locked"></div>
   <div class="search" id="searchBox" style="display:none"><input id="q" placeholder="상품명, 물건, 사건번호 검색"><button class="btn btn-p" id="qs">검색</button></div>
   <div class="grid g3" id="list"></div>
 </div></section>
 <div id="ft"></div>
 <script>document.addEventListener('DOMContentLoaded',()=>BT.whenReady(()=>{
  const T=BT.track;
- const tabs=[['open','모집상품',T.openCount],['run','투자 진행중',T.runningCount],['closed','상환완료',T.repaidCount],['all','전체',BT.products.length]];
+ const tabs=[['open','모집상품',T.openCount],['run','투자진행중',T.runningCount],['closed','상환완료',T.repaidCount],['all','전체',BT.me()?BT.products.length:'—']];
  const qtab=BT.qs('tab')||'open';
  let cur=tabs.some(t=>t[0]===qtab)?qtab:'open', q='';
  BT.$('#flt').innerHTML=tabs.map(([f,l,n])=>`<button data-f="${f}" class="${f===cur?'on':''}">${l}<span class="n">${n}</span></button>`).join('');
+ const descOf=f=> (BT.CAT_COPY[f]||{desc:'모집상품, 투자진행중, 상환완료 상품을 모두 확인할 수 있습니다.'}).desc;
  const draw=()=>{
+  BT.$('#tabDesc').textContent=descOf(cur);
+  if(!BT.me()){
+    BT.$('#searchBox').style.display='none';
+    BT.$('#list').innerHTML='';
+    BT.$('#locked').innerHTML=BT.membersOnly({next:'products.html?tab='+cur,msg:'투자상품의 목록과 상세 정보는 회원만 확인할 수 있습니다. 로그인 또는 회원가입 후 원래 페이지로 돌아와 주세요.'});
+    return;
+  }
+  BT.$('#locked').innerHTML='';
   BT.$('#searchBox').style.display=cur==='closed'||cur==='all'?'flex':'none';
   let ps=BT.products.filter(p=>cur==='all'||p.status===cur);
   if(q){ const k=q.toLowerCase(); ps=ps.filter(p=>((p.title||'')+(p.asset||'')+(p.case||'')).toLowerCase().includes(k)); }

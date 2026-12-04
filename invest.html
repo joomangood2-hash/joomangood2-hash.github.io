@@ -49,8 +49,9 @@
 </div></section>
 <div id="ft"></div>
 <script>document.addEventListener('DOMContentLoaded',()=>BT.whenReady(()=>{
- if(!BT.requireLogin('투자 신청은 회원 로그인 후 이용할 수 있습니다.')) return;
- const me=BT.me(), p=BT.products.find(x=>x.id===BT.qs('id'))||BT.products[0], f=BT.$('#f');
+ if(!BT.me()){ const w=document.querySelector('section.sec .wrap'); w.innerHTML=BT.membersOnly({msg:'투자 신청은 회원만 이용할 수 있습니다. 로그인 또는 회원가입 후 이 페이지로 돌아와 주세요.'}); return; }
+ const me=BT.me(), p=BT.products.find(x=>x.id===BT.qs('id')), f=BT.$('#f');
+ if(!p){ alert('상품을 찾을 수 없습니다.'); location.href='products.html?tab=open'; return; }
  if(p.status!=='open'){ alert('현재 모집 중인 상품이 아닙니다.'); location.href='product.html?id='+p.id; return; }
  const remain=(p.target||0)-BT.raisedOf(p);
  const remainTxt=remain>0?('잔여 모집금액 '+BT.man(remain)):('총 투자금액 '+BT.man(p.invested||0)+(p.target?' · 모집 '+BT.man(p.target):''));
