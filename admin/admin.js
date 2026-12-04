@@ -70,7 +70,7 @@
         <div class="kpi"><dt>누적 투자금액</dt><dd>${esc(man(t.repaid_invested||0))}</dd></div>
         <div class="kpi"><dt>상환완료</dt><dd>${t.repaid_count||0}<small>건</small></dd></div>
         <div class="kpi"><dt>모집상품</dt><dd>${t.open_count||0}<small>건</small></dd></div>
-        <div class="kpi"><dt>투자 진행중</dt><dd>${t.running_count||0}<small>건</small></dd></div>
+        <div class="kpi"><dt>투자진행중</dt><dd>${t.running_count||0}<small>건</small></dd></div>
       </div>
       <div class="kpis">
         <div class="kpi"><dt>투자 신청 (상담대기)</dt><dd>${wait}<small>건</small></dd></div>
@@ -121,7 +121,7 @@
     cache.products = await BTAPI.products.list();
     const st = new URLSearchParams(location.hash.split('?')[1]||'').get('st') || 'all';
     return `
-      <div class="top"><div><h1>상품 관리</h1><p>모집상품 · 투자 진행중 · 상환완료. 상환완료 상품의 총 투자금액이 누적 투자금액에 합산됩니다.</p></div>
+      <div class="top"><div><h1>상품 관리</h1><p>모집상품 · 투자진행중 · 상환완료. 상환완료 상품의 총 투자금액이 누적 투자금액에 합산됩니다.</p></div>
         <button class="btn btn-p" id="newProd" style="width:auto">새 상품</button></div>
       <div class="panel">
         <div class="toolbar">
@@ -165,7 +165,7 @@
         <div class="f"><label>유형</label><input name="type" value="${esc(x.type||'')}" placeholder="아파트, 근린상가 등"></div>
         <div class="f"><label>사건번호</label><input name="case_no" value="${esc(x.case_no||'')}"></div>
         <div class="f"><label>상태</label><select name="status">${['open','run','closed','soon'].map(s=>`<option value="${s}" ${x.status===s?'selected':''}>${BTAPI.PROD_STATUS[s].label}</option>`).join('')}</select></div>
-        <div class="f"><label>원본 상태</label><input name="src_status" value="${esc(x.src_status||'')}" placeholder="운영중/보유중/상환완료"></div>
+        <div class="f"><label>원본 상태</label><input name="src_status" value="${esc(x.src_status||'')}" placeholder="모집중/보유중/운영중/상환완료"></div>
         <div class="f"><label>감정가</label><input name="appraisal" type="number" value="${num('appraisal')}"></div>
         <div class="f"><label>낙찰가</label><input name="bid" type="number" value="${num('bid')}"></div>
         <div class="f"><label>모집금액</label><input name="target" type="number" value="${num('target')}"></div>

@@ -52,12 +52,12 @@
   try{
     if(BT.backend && BT.signUp){
       const r=await BT.signUp(fields, f.pw.value);
-      if(!r.confirmed){ alert(r.message||'가입이 접수되었습니다. 이메일 확인 후 로그인해 주세요.'); location.href='login.html'; return; }
+      if(!r.confirmed){ alert(r.message||'가입이 접수되었습니다. 이메일 확인 후 로그인해 주세요.'); location.href=(typeof BT.loginUrl==='function'?BT.loginUrl(BT.qs('next')||''):'login.html'); return; }
     }else{
       BT.saveUser({...fields,pw:BT.hash(f.pw.value),addr:[f.zip.value,f.addr.value,f.addr2.value].filter(Boolean).join(' '),joined:new Date().toISOString().slice(0,10)});
       BT.S.set('bt_session',fields.id);
     }
-    alert('회원가입이 완료되었습니다. 블록타운에 오신 것을 환영합니다!'); location.href='mypage.html';
+    alert('회원가입이 완료되었습니다. 블록타운에 오신 것을 환영합니다!'); location.href=BT.qs('next')||'mypage.html';
   }catch(ex){ er.textContent=ex.message||'회원가입에 실패했습니다.'; }
  };
 }));</script></body></html>

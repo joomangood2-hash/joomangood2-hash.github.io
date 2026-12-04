@@ -55,7 +55,7 @@
   };
   const PROD_STATUS = {
     open:   { label:'모집상품',    cls:'green' },
-    run:    { label:'투자 진행중', cls:'blue' },
+    run:    { label:'투자진행중', cls:'blue' },
     closed: { label:'상환완료',    cls:'gold' },
     soon:   { label:'모집예정',    cls:'gray' }
   };
