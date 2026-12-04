@@ -31,9 +31,9 @@
       <p class="sub">부동산 자산 운용 누적투자금액</p>
     </div>
     <div class="track-side">
-      <a href="products.html?tab=closed"><dt>상환완료</dt><dd><span id="cntRepaid">0</span><small>건</small></dd></a>
-      <a href="products.html?tab=open"><dt>모집상품</dt><dd><span id="cntOpen">0</span><small>건</small></dd></a>
-      <a href="products.html?tab=run"><dt>투자 진행중</dt><dd><span id="cntRun">0</span><small>건</small></dd></a>
+      <a href="products.html?tab=closed" title="매각 후 투자자 원금 정산이 끝난 상품"><dt>상환완료</dt><dd><span id="cntRepaid">0</span><small>건</small></dd><span class="hint">매각 후 원금 정산 종료</span></a>
+      <a href="products.html?tab=open" title="신규 낙찰 물건과 수익사업 운영 상품 중 추가·대체 모집 중인 상품"><dt>모집상품</dt><dd><span id="cntOpen">0</span><small>건</small></dd><span class="hint">추가·대체 모집 중</span></a>
+      <a href="products.html?tab=run" title="모집이 끝나 보유 중이거나 수익사업으로 운영 중인 상품"><dt>투자진행중</dt><dd><span id="cntRun">0</span><small>건</small></dd><span class="hint">보유·수익사업 운영 중</span></a>
       <div><dt>업력</dt><dd>22<small>년</small></dd></div>
     </div>
   </div></div>
@@ -69,11 +69,11 @@
 
 <section class="sec alt"><div class="wrap">
   <div class="sec-hd"><div class="eyebrow">PORTFOLIO</div><h2>투자상품 · 운용 실적</h2><p>실제 포트폴리오 기준입니다. 모집상품 최소 투자금액은 500만원입니다.</p></div>
-  <div class="prod-sec-hd"><div><h3>모집상품</h3><p>현재 모집 중인 상품</p></div><a class="btn btn-o btn-sm" href="products.html?tab=open">모집상품 전체</a></div>
+  <div class="prod-sec-hd"><div><h3>모집상품</h3><p>신규 낙찰 물건과 수익사업 운영 상품 중 추가·대체 모집 중인 상품</p></div><a class="btn btn-o btn-sm" href="products.html?tab=open">모집상품 전체</a></div>
   <div class="grid g3" id="prodOpen"></div>
-  <div class="prod-sec-hd"><div><h3>투자 진행중</h3><p>보유 중인 운용 상품</p></div><a class="btn btn-o btn-sm" href="products.html?tab=run">진행중 전체</a></div>
+  <div class="prod-sec-hd"><div><h3>투자진행중</h3><p>모집이 끝나 보유 중이거나 수익사업으로 운영 중인 상품</p></div><a class="btn btn-o btn-sm" href="products.html?tab=run">투자진행중 전체</a></div>
   <div class="grid g3" id="prodRun"></div>
-  <div class="prod-sec-hd"><div><h3>상환완료</h3><p>매각·상환이 완료된 실적 (최근 순)</p></div><a class="btn btn-o btn-sm" href="products.html?tab=closed">상환완료 전체 보기</a></div>
+  <div class="prod-sec-hd"><div><h3>상환완료</h3><p>매각 후 투자자 원금 정산이 끝난 상품 (최근 순)</p></div><a class="btn btn-o btn-sm" href="products.html?tab=closed">상환완료 전체 보기</a></div>
   <div class="grid g3" id="prodClosed"></div>
   <div class="center mt24"><a class="btn btn-p btn-lg" href="products.html">포트폴리오 전체 보기</a></div>
 </div></section>
@@ -107,9 +107,16 @@ document.addEventListener('DOMContentLoaded',()=>BT.whenReady(()=>{
   BT.mountCountUp(BT.$('#cntOpen'), T.openCount, {duration:1000, format:n=>String(Math.round(n))});
   BT.mountCountUp(BT.$('#cntRun'), T.runningCount, {duration:1000, format:n=>String(Math.round(n))});
   const by=s=>BT.products.filter(p=>p.status===s);
-  BT.$('#prodOpen').innerHTML=by('open').map(BT.productCard).join('');
-  BT.$('#prodRun').innerHTML=by('run').map(BT.productCard).join('');
-  BT.$('#prodClosed').innerHTML=by('closed').slice(0,6).map(BT.productCard).join('');
+  const lock=tab=>`<div class="prod-lock">${BT.membersOnly({next:'products.html?tab='+tab,msg:'투자상품 목록과 상세 정보는 회원만 볼 수 있습니다. 로그인 또는 회원가입 후 확인해 주세요.'})}</div>`;
+  if(BT.me()){
+    BT.$('#prodOpen').innerHTML=by('open').map(BT.productCard).join('');
+    BT.$('#prodRun').innerHTML=by('run').map(BT.productCard).join('');
+    BT.$('#prodClosed').innerHTML=by('closed').slice(0,6).map(BT.productCard).join('');
+  }else{
+    BT.$('#prodOpen').innerHTML=lock('open');
+    BT.$('#prodRun').innerHTML=lock('run');
+    BT.$('#prodClosed').innerHTML=lock('closed');
+  }
   let i=0; const ns=BT.notices.slice(0,5), L=BT.$('#ntcLink');
   const show=()=>{ const n=ns[i++%ns.length]; L.textContent='['+n.cat+'] '+n.title+'  · '+n.date; L.href='notice.html?id='+n.id; }; show(); setInterval(show,3500);
   const pops={

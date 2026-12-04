@@ -141,34 +141,51 @@
     BT.submitPartner = async row => BTAPI.partners.create(row);
   }
 
+  function hideProductFallback(){
+    /* 비로그인 시 data.js 상품 상세가 화면에 쓰이지 않도록 비움 */
+    BT.products = [];
+  }
+
   async function boot(){
+    let loggedIn=false;
     try{
-      if(!window.BTAPI || !BTAPI.isConfigured()){ BT.backend=false; return; }
-      await loadPublic();
-      patch();
+      if(!window.BTAPI || !BTAPI.isConfigured()){
+        BT.backend=false;
+        if(!BT.me()) hideProductFallback();
+        return;
+      }
       const session = await BTAPI.auth.session();
+      loggedIn=!!session;
       if(session){
         const p = await BTAPI.auth.profile();
-        if(p && !p.withdrawn_at){ BT._me = mapProfile(p); await refreshMine(); }
-        else { BT._me=null; }
+        if(p && !p.withdrawn_at){ BT._me = mapProfile(p); loggedIn=true; }
+        else { BT._me=null; loggedIn=false; }
       }
+      await loadPublic(loggedIn);
+      patch();
+      if(loggedIn) await refreshMine();
     }catch(e){
       console.warn('Supabase 연동 실패, 목업 데이터로 표시합니다.', e);
       BT.backend=false;
+      if(!loggedIn && !BT.me()) hideProductFallback();
     }finally{
       if(typeof BT._signalReady==='function') BT._signalReady();
     }
   }
 
-  async function loadPublic(){
+  async function loadPublic(loggedIn){
     const [prods, notices, faqs, track] = await Promise.all([
-      BTAPI.products.list(),
+      loggedIn ? BTAPI.products.list({includeUnpublished:false}) : Promise.resolve([]),
       BTAPI.notices.list(false),
       BTAPI.faqs.list(false),
       BTAPI.track.stats()
     ]);
-    if(!prods || !prods.length) throw new Error('상품 데이터를 불러오지 못했습니다.');
-    BT.products = prods.map(BTAPI.productFromRow);
+    if(loggedIn){
+      if(!prods || !prods.length) throw new Error('상품 데이터를 불러오지 못했습니다.');
+      BT.products = prods.map(BTAPI.productFromRow);
+    } else {
+      hideProductFallback();
+    }
     BT.notices = (notices||[]).map(mapNotice);
     BT.faqs = (faqs||[]).map(mapFaq);
     const t = track || {};

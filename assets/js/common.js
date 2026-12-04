@@ -33,8 +33,21 @@ BT.hash = s => { let h=5381; for(const c of String(s)) h=((h<<5)+h+c.charCodeAt(
 BT.investments = ()=>S.get('bt_invest',[]);
 BT.myInvestments = ()=>{ const me=BT.me(); return me? BT.investments().filter(x=>x.uid===me.id):[]; };
 BT.raisedOf = p => (p.invested||p.raised||0) + (p.status==='open'?BT.investments().filter(x=>x.pid===p.id && x.status!=='cancel').reduce((a,b)=>a+b.amount,0):0);
-BT.requireLogin = (msg)=>{ if(BT.me()) return true; alert(msg||'회원 전용 서비스입니다. 로그인 후 이용해 주세요.'); location.href='login.html?next='+encodeURIComponent(location.pathname.split('/').pop()+location.search); return false; };
-BT.statusLabel = s => ({open:['모집상품','green'],run:['투자 진행중','blue'],closed:['상환완료','gold'],soon:['모집예정','blue']}[s]||['','gray']);
+BT.requireLogin = (msg)=>{ if(BT.me()) return true; alert(msg||'회원 전용 서비스입니다. 로그인 후 이용해 주세요.'); location.href=BT.loginUrl(); return false; };
+BT.pageKey = ()=> location.pathname.split('/').pop()+location.search;
+BT.loginUrl = (next)=> 'login.html?next='+encodeURIComponent(next||BT.pageKey());
+BT.joinUrl = (next)=> 'join.html?next='+encodeURIComponent(next||BT.pageKey());
+BT.CAT_COPY = {
+  open:   { title:'모집상품',   desc:'신규 낙찰 물건과 수익사업 운영 상품 중 추가·대체 모집 중인 상품입니다.' },
+  run:    { title:'투자진행중', desc:'모집이 끝나 보유 중이거나 수익사업으로 운영 중인 상품입니다.' },
+  closed: { title:'상환완료',   desc:'매각 후 투자자 원금 정산이 끝난 상품입니다.' }
+};
+BT.membersOnly = (opts={})=>{
+  const next=opts.next||BT.pageKey();
+  const msg=opts.msg||'투자상품의 상세 정보는 회원만 확인할 수 있습니다. 로그인 또는 회원가입 후 이용해 주세요.';
+  return `<div class="members-only"><div class="lock-ico" aria-hidden="true">🔒</div><h3>회원 전용 상품 정보</h3><p>${msg}</p><div class="mo-cta"><a class="btn btn-p" href="${BT.loginUrl(next)}">로그인</a><a class="btn btn-o" href="${BT.joinUrl(next)}">회원가입</a></div></div>`;
+};
+BT.statusLabel = s => ({open:['모집상품','green'],run:['투자진행중','blue'],closed:['상환완료','gold'],soon:['모집예정','blue']}[s]||['','gray']);
 
 /* ---------- 소득공제 계산 엔진 ----------
  * 조세특례제한법 제16조: 3천만원 이하 100%, 3천~5천만원 70%, 5천만원 초과 30%
@@ -204,7 +217,7 @@ BT.productCard = p => {
   if(p.status==='open'){
     foot=`<div class="prog"><div class="row"><span>총 투자 ${BT.man(raised)}${p.target && raised!==p.target? ' · 모집 '+BT.man(p.target):''}</span><b>${pct}%</b></div><div class="bar"><i style="width:${pct}%"></i></div></div>`;
   } else if(p.status==='run'){
-    foot=`<div class="prog"><div class="row"><span>투자 진행중</span><b>${BT.dotDate(p.investDate)}</b></div></div>`;
+    foot=`<div class="prog"><div class="row"><span>투자진행중</span><b>${BT.dotDate(p.investDate)}</b></div></div>`;
   } else {
     foot=`<div class="prog"><div class="row"><span>${BT.dotDate(p.investDate)} → ${BT.dotDate(p.sellDate)}</span>${p.yieldPct!=null?`<b class="${BT.yieldClass(p.yieldPct)}">${p.yieldPct}%</b>`:''}</div></div>`;
   }
