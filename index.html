@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>홈 | 블록타운 - 부동산 경매 조각투자 · 소득공제형 벤처투자</title>
 <meta name="description" content="정부 인증 벤처기업 (주)업타운의 부동산 경매 조각투자 플랫폼 블록타운. 성과연동형 전환사채(CB) 투자로 소득공제(조세특례제한법 제16조)와 성과배분을 함께.">
-<meta property="og:title" content="블록타운 - 부동산 경매 조각투자"><meta property="og:description" content="세금은 돌려받고, 원금은 부동산으로 지키는 벤처투자">
+<meta property="og:title" content="블록타운 - 부동산 경매 조각투자"><meta property="og:description" content="세금은 돌려받고, 실물 부동산에 기반한 벤처투자">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%23071B53%22/><text x=%2250%22 y=%2268%22 font-size=%2256%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22Arial%22 font-weight=%22900%22>B</text></svg>">
 <link rel="stylesheet" href="assets/css/style.css">
 <script src="assets/js/config.js"></script><script src="assets/js/api.js"></script><script src="assets/js/data.js"></script><script src="assets/js/common.js"></script><script src="assets/js/app.js"></script>
@@ -11,7 +11,7 @@
 <section class="hero"><div class="wrap">
   <div>
     <span class="badge">🏅 정부 인증 벤처기업 · 벤처투자유형</span>
-    <h1>세금은 돌려받고,<br>원금은 <em>부동산</em>으로 지키는<br>벤처투자</h1>
+    <h1>세금은 돌려받고,<br>실물 <em>부동산</em>에 기반한<br>벤처투자</h1>
     <p class="lead">2005년 2월 부동산경매 시작, 업력 22년의 (주)업타운이 경매로 싸게 취득한 실물 부동산을 기반으로<br class="pc">「기명식 성과연동형 전환사채(CB)」 투자를 제안합니다.</p>
     <div class="hero-cta"><a class="btn btn-g btn-lg" href="#calc">소득공제 계산하기</a><a class="btn btn-w btn-lg" href="products.html">투자상품 보기</a></div>
   </div>
@@ -114,8 +114,8 @@ document.addEventListener('DOMContentLoaded',()=>BT.whenReady(()=>{
   const show=()=>{ const n=ns[i++%ns.length]; L.textContent='['+n.cat+'] '+n.title+'  · '+n.date; L.href='notice.html?id='+n.id; }; show(); setInterval(show,3500);
   const pops={
    tax:`<h2>구간별 소득공제율</h2><table class="tbl"><thead><tr><th>투자금액 구간</th><th>소득공제율</th></tr></thead><tbody><tr><td>3,000만원 이하</td><td class="hl">100%</td></tr><tr><td>3,000만원 초과 ~ 5,000만원 이하</td><td class="hl">70%</td></tr><tr><td>5,000만원 초과</td><td class="hl">30%</td></tr></tbody></table><p class="note">공제 한도: 해당 연도 종합소득금액의 50% · 의무보유기간: 3년(36개월) 이상 투자 유지 필수<br>근거: 조세특례제한법 제16조</p><a class="btn btn-p mt16" href="guide.html#tax">자세히 보기</a>`,
-   profit:`<h2>투자수익 배분 구조 (손익계산서 기준)</h2><div class="cmp"><div><b>운영수익 (반기별)</b><ul><li>경매 취득 부동산 임대 등 수익사업 운영</li></ul></div><div><b>매각수익 (처분 시)</b><ul><li>만기 내 매각 50% · 만기 후 20% · 연장 후 70%</li></ul></div></div><div class="cmp mt16"><div class="on" style="grid-column:1/-1;text-align:center"><b style="font-size:20px">손익계산서상 당기순이익의 50%</b><br>투자 지분율에 비례하여 투자자에게 지급</div></div><p class="note">기본이율 연 0% (매달 고정 이자 없음). 성과배분은 사업 성과에 따라 달라지며 보장되지 않습니다.</p>`,
-   safe:`<h2>투자자 보호 구조</h2><ol style="margin-left:18px;line-height:1.9"><li><b>기명식 채권</b> – 투자자의 실명과 인적사항이 관계부처에 명확히 등록되어 법적 권리를 보호합니다.</li><li><b>실물 자산 기반</b> – 경매로 감정가 대비 낮게 취득한 부동산을 기초자산으로 운영·처분하여 원금을 회수하는 구조입니다.</li><li><b>만기 원금 상환</b> – 만기(3년) 시 원금 전액 상환 조건으로 발행됩니다.</li><li><b>전환권</b> – 회사 성장 시 정해진 가격에 주식으로 전환할 수 있습니다.</li><li><b>진행 투명성</b> – 낙찰·잔금·소유권이전·등기 등 진행 현황을 공지사항으로 공개합니다.</li></ol><div class="risk mt16"><b>유의</b> 위 구조는 원금 손실 가능성을 완전히 제거하지 않습니다. 발행회사 신용위험, 부동산 가격 하락, 매각 지연 등의 위험이 있습니다.</div>`
+   profit:`<h2>투자수익 배분 구조 (손익계산서 기준)</h2><div class="cmp"><div><b>운영수익 (반기별)</b><ul><li>경매 취득 부동산 임대 등 수익사업 운영</li></ul></div><div><b>매각수익 (처분 시)</b><ul><li>만기 내 매각 20% · 만기 원금상환 후 배당 없음 · 연장 후 50%</li></ul></div></div><div class="cmp mt16"><div class="on" style="grid-column:1/-1;text-align:center"><b style="font-size:20px">손익계산서상 당기순이익의 50%</b><br>투자 지분율에 비례하여 투자자에게 지급</div></div><p class="note">기본이율 연 0% (매달 고정 이자 없음). 성과배분은 사업 성과에 따라 달라지며 보장되지 않습니다.</p>`,
+   safe:`<h2>투자자 보호 구조</h2><ol style="margin-left:18px;line-height:1.9"><li><b>기명식 채권</b> – 투자자의 실명과 인적사항이 관계부처에 명확히 등록되어 법적 권리를 보호합니다.</li><li><b>실물 자산 기반</b> – 경매로 감정가 대비 낮게 취득한 부동산을 기초자산으로 운영·처분하는 구조입니다.</li><li><b>만기 원금 상환</b> – 만기(3년) 시 원금 전액 상환 약정으로 발행됩니다.</li><li><b>전환권</b> – 회사 성장 시 정해진 가격에 주식으로 전환할 수 있습니다.</li><li><b>진행 투명성</b> – 낙찰·잔금·소유권이전·등기 등 진행 현황을 공지사항으로 공개합니다.</li></ol><div class="risk mt16"><b>유의</b> 위 구조는 원금 손실 가능성을 완전히 제거하지 않습니다. 발행회사 신용위험, 부동산 가격 하락, 매각 지연 등의 위험이 있습니다.</div>`
   };
   BT.$$('[data-pop]').forEach(b=>b.onclick=()=>BT.modal(pops[b.dataset.pop]));
 }));
