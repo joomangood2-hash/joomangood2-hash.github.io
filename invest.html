@@ -14,7 +14,7 @@
  <div id="pinfo" class="box" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"></div>
  <form id="f" novalidate>
   <div class="box step" data-s="0"><h2>투자금액 입력</h2>
-   <div class="f"><label>투자금액 (최소 500만원, 100만원 단위)</label><div class="inp"><input name="amt" inputmode="numeric" required><span class="unit">만원</span></div><div class="help" id="amtHelp"></div></div>
+   <div class="f"><label>투자금액 (최소 500만원, 500만원 단위)</label><div class="inp"><input name="amt" inputmode="numeric" required><span class="unit">만원</span></div><div class="help" id="amtHelp"></div></div>
    <div class="f"><label>연 소득 (과세표준, 소득공제 예상용 · 선택)</label><div class="inp"><input name="inc" inputmode="numeric"><span class="unit">만원</span></div></div>
    <div id="pre" style="background:var(--bg);border-radius:12px;padding:16px"></div>
    <div class="mt24" style="text-align:right"><button type="button" class="btn btn-p btn-lg" data-next>다음</button></div></div>
@@ -60,7 +60,7 @@
  f.amt.value=Number(BT.qs('amt')||3000).toLocaleString(); if(BT.qs('inc')) f.inc.value=Number(BT.qs('inc')).toLocaleString();
  f.name.value=me.name||''; f.phone.value=me.phone||''; f.email.value=me.email||''; f.addr.value=me.addr||''; f.birth.value=me.birth||'';
  const amt=()=>(parseFloat(f.amt.value.replace(/[^0-9]/g,''))||0)*1e4, inc=()=>(parseFloat(f.inc.value.replace(/[^0-9]/g,''))||0)*1e4;
- function amtErr(){ const a=amt(); if(a<BT.MIN_INVEST) return '최소 투자금액은 500만원입니다.'; if(a%BT.UNIT_INVEST) return '100만원 단위로 입력해 주세요.'; if(remain>0 && a>remain) return '잔여 모집금액('+BT.man(remain)+')을 초과했습니다.'; return ''; }
+ function amtErr(){ const a=amt(); if(a<BT.MIN_INVEST) return '최소 투자금액은 500만원입니다.'; if(a%BT.UNIT_INVEST) return '500만원 단위로 입력해 주세요.'; if(remain>0 && a>remain) return '잔여 모집금액('+BT.man(remain)+')을 초과했습니다.'; return ''; }
  function pre(){ const e=amtErr(), h=BT.$('#amtHelp'); h.textContent=e; h.className='help'+(e?' err':''); const a=amt(), i=inc();
   if(e){BT.$('#pre').innerHTML='투자금액을 확인해 주세요.';return;}
   let s=`투자금액 <b>${BT.man(a)}</b> · 소득공제 대상액 <b>${BT.man(BT.deductionRaw(a))}</b>`;

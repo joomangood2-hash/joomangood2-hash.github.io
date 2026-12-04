@@ -62,7 +62,7 @@ BT.calc = (income, inv) => {
     ratio: inv? refund/inv:0, net: inv-refund, rateBefore: BT.rateOf(income)};
 };
 /* 성과배분(가정치) : 투자원금 × 가정 수익률 × 배분율 */
-BT.SALE_SHARE = {in:0.5, after:0.2, ext:0.7};
+BT.SALE_SHARE = {in:0.2, after:0, ext:0.5};
 BT.perf = (inv, opRate, saleRate, scen) => {
   const op = inv*(opRate/100)*0.5*3; // 3년간 운영 순이익의 50%
   const sale = inv*(saleRate/100)*BT.SALE_SHARE[scen||'in'];
@@ -81,14 +81,14 @@ BT.mountCalc = (root, opts={}) => {
         <div class="inp"><input id="${id}-inc" inputmode="numeric" placeholder="예) 8,000" value="${opts.income||''}"><span class="unit">만원</span></div>
         <div class="chips">${[5000,8000,10000,20000,35000].map(v=>`<button type="button" class="chip" data-t="inc" data-v="${v}">${(v/10000>=1? (v/10000)+'억':v.toLocaleString()+'만')}</button>`).join('')}</div>
       </div>
-      <div class="field"><label>투자금액 <small>(최소 500만원)</small></label>
+      <div class="field"><label>투자금액 <small>(최소 500만원, 500만원 단위)</small></label>
         <div class="inp"><input id="${id}-inv" inputmode="numeric" placeholder="예) 3,000" value="${opts.inv||''}"><span class="unit">만원</span></div>
         <div class="chips">${[500,1000,3000,5000].map(v=>`<button type="button" class="chip" data-t="inv" data-v="${v}">${v.toLocaleString()}만</button>`).join('')}</div>
       </div>
       ${opts.perf?`<details class="field" style="margin-top:6px"><summary style="cursor:pointer;font-weight:700;font-size:14px">＋ 예상 성과배분 함께 보기 (가정치 입력)</summary>
         <div style="margin-top:12px" class="field"><label>가정 연 운영 순이익률 <small>(투자원금 대비)</small></label><div class="inp"><input id="${id}-op" inputmode="decimal" value="0"><span class="unit">%</span></div></div>
         <div class="field"><label>가정 매각 차익률 <small>(투자원금 대비)</small></label><div class="inp"><input id="${id}-sale" inputmode="decimal" value="0"><span class="unit">%</span></div></div>
-        <div class="field"><label>매각 시나리오</label><div class="inp"><select id="${id}-scen"><option value="in">만기(3년) 내 매각 – 매각이익 50%</option><option value="after">만기 원금상환 후 매각 – 20%</option><option value="ext">만기 연장 후 매각 – 70%</option></select></div></div>
+        <div class="field"><label>매각 시나리오</label><div class="inp"><select id="${id}-scen"><option value="in">만기(3년) 내 매각 – 매각이익 20%</option><option value="after">만기 원금상환 후 매각 – 배당 없음</option><option value="ext">만기 연장 후 매각 – 50%</option></select></div></div>
       </details>`:''}
       <div class="err" id="${id}-err"></div>
       <button class="btn btn-g btn-lg" style="width:100%" id="${id}-go">계산하기</button>
@@ -124,6 +124,7 @@ BT.mountCalc = (root, opts={}) => {
     if(!(I>0)){ err.textContent='연 소득(과세표준)을 올바르게 입력해 주세요.'; inc.focus(); return; }
     if(!(V>0)){ err.textContent='투자금액을 올바르게 입력해 주세요.'; inv.focus(); return; }
     if(V<BT.MIN_INVEST){ err.textContent='최소 500만원 이상을 입력해 주세요.'; inv.focus(); return; }
+    if(V%BT.UNIT_INVEST){ err.textContent='500만원 단위로 입력해 주세요.'; inv.focus(); return; }
     const r=BT.calc(I,V);
     const set=(k,v)=>$('#'+id+'-'+k,root).innerHTML=v;
     set('b1',BT.man(r.income)); set('b2',BT.won(r.taxBefore)+'원');
