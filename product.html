@@ -32,7 +32,7 @@
   row('상태', lb),
   row('모집금액', p.target!=null?BT.man(p.target):null),
   row('총 투자금액', p.invested!=null?BT.man(p.invested):null),
-  p.status==='open'?row('최소 투자금액', '<b style="color:var(--blue)">500만원</b> (100만원 단위)'):'',
+  p.status==='open'?row('최소 투자금액', '<b style="color:var(--blue)">500만원</b> (500만원 단위)'):'',
   row('투자일자', p.investDate?d(p.investDate):null),
   row('매각일자', p.sellDate?d(p.sellDate):null),
   row('매각금액', p.sellAmt!=null?won(p.sellAmt):null),
@@ -98,7 +98,7 @@
  const amt=BT.$('#sAmt'), inc=BT.$('#sInc');
  if(amt&&inc){
    const n=el=>(parseFloat(el.value.replace(/[^0-9]/g,''))||0)*1e4;
-   const upd=()=>{ const a=n(amt), i=n(inc); if(a<BT.MIN_INVEST||!i){BT.$('#sRes').innerHTML='<span style="color:var(--red)">최소 투자금액은 500만원입니다.</span>';return;} const r=BT.calc(i,a); BT.$('#sRes').innerHTML=`예상 소득공제 환급 <b style="color:var(--blue);font-size:17px">${BT.won(r.refund)}원</b><br>실질 투자금 <b>${BT.man(r.net)}</b> (투자금 대비 ${(r.ratio*100).toFixed(1)}%)`; };
+   const upd=()=>{ const a=n(amt), i=n(inc); if(a<BT.MIN_INVEST||!i){BT.$('#sRes').innerHTML='<span style="color:var(--red)">최소 투자금액은 500만원입니다.</span>';return;} if(a%BT.UNIT_INVEST){BT.$('#sRes').innerHTML='<span style="color:var(--red)">500만원 단위로 입력해 주세요.</span>';return;} const r=BT.calc(i,a); BT.$('#sRes').innerHTML=`예상 소득공제 환급 <b style="color:var(--blue);font-size:17px">${BT.won(r.refund)}원</b><br>실질 투자금 <b>${BT.man(r.net)}</b> (투자금 대비 ${(r.ratio*100).toFixed(1)}%)`; };
    [amt,inc].forEach(el=>el.addEventListener('input',e=>{const v=e.target.value.replace(/[^0-9]/g,'');e.target.value=v?Number(v).toLocaleString():'';upd();})); upd();
    const gi=BT.$('#goInvest');
    if(gi) gi.addEventListener('click',e=>{ if(!BT.me()){e.preventDefault(); BT.requireLogin('투자 신청은 회원 로그인 후 이용할 수 있습니다.'); return;} gi.href=`invest.html?id=${p.id}&amt=${n(amt)/1e4}&inc=${n(inc)/1e4}`; });
