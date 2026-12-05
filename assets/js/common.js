@@ -180,11 +180,11 @@ function footer(){
    <div class="top-row"><a class="logo" href="index.html"><b>BLOCK TOWN</b><small>부동산 경매 조각투자</small></a>
     <div class="flinks"><a href="terms.html">이용약관</a><a class="b" href="privacy.html">개인정보처리방침</a><a href="risk.html">투자위험 고지</a><a href="risk.html#limit">책임의 한계 고지</a><a href="faq.html">FAQ</a></div></div>
    <div class="info"><span>${C.name}</span><span>대표이사 : ${C.ceo}</span><span>사업자등록번호 : ${C.bizNo}</span><br>
-    <span>주소 : ${C.addr}</span><br><span>TEL : ${C.tel}</span><span>E-MAIL : ${C.email}</span><span>벤처기업확인 : ${C.venture.type} (${C.venture.period}, ${C.venture.no})</span></div>
+    <span>주소 : ${C.addr}</span><br><span>E-MAIL : ${C.email}</span><span>벤처기업확인 : ${C.venture.type} (${C.venture.period}, ${C.venture.no})</span></div>
    <div class="riskline"><b style="color:#ffd77a">투자위험 고지</b> · 모든 투자에는 원금 손실의 가능성이 있습니다. 전환사채는 예금자보호법에 따라 보호되지 않으며, 발행회사의 사업·재무 상황, 부동산 시장 변동, 매각 지연 등에 따라 원금 및 성과배분이 지급되지 않거나 지연될 수 있습니다. 소득공제 효과는 개인별 소득·공제 요건에 따라 달라지며, 의무보유기간(3년) 이내 회수 시 추징될 수 있습니다. 투자 전 투자설명서와 계약서를 반드시 확인하세요. 본 사이트의 상품 정보 중 ‘예시’로 표시된 내용은 실제 모집 상품이 아닙니다.</div>
    <div class="copy">COPYRIGHT © ${new Date().getFullYear()} UPTOWN CO., LTD. ALL RIGHTS RESERVED.</div>
   </div></footer>
-  <div class="fab"><a class="kk" href="#" onclick="BT.toast('카카오톡 채널 상담은 채널 개설 후 연결됩니다. 전화 ${C.tel}');return false">💬<span>상담</span></a><button class="top" onclick="scrollTo({top:0,behavior:'smooth'})">TOP</button></div>
+  <div class="fab"><a class="kk" href="mypage.html#inq">💬<span>문의</span></a><button class="top" onclick="scrollTo({top:0,behavior:'smooth'})">TOP</button></div>
   <div class="toast" id="toast"></div>`;
 }
 BT.toast = (m)=>{ const t=$('#toast'); if(!t) return alert(m); t.textContent=m; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),2600); };
