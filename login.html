@@ -1,36 +1,41 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>로그인 | 블록타운 - 부동산 경매 조각투자 · 소득공제형 벤처투자</title>
-<meta name="description" content="정부 인증 벤처기업 (주)업타운의 부동산 경매 조각투자 플랫폼 블록타운. 성과연동형 전환사채(CB) 투자로 소득공제(조세특례제한법 제16조)와 성과배분을 함께.">
-<meta property="og:title" content="블록타운 - 부동산 경매 조각투자"><meta property="og:description" content="세금은 돌려받고, 실물 부동산에 기반한 벤처투자">
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>서비스 점검 중 | 블록타운</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="블록타운 서비스 점검 중입니다.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%23071B53%22/><text x=%2250%22 y=%2268%22 font-size=%2256%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22Arial%22 font-weight=%22900%22>B</text></svg>">
-<link rel="stylesheet" href="assets/css/style.css">
-<script src="assets/js/config.js"></script><script src="assets/js/api.js"></script><script src="assets/js/data.js"></script><script src="assets/js/common.js"></script><script src="assets/js/app.js"></script>
-</head><body>
-<div id="hd"></div>
-<section class="sec alt" style="min-height:70vh"><div class="wrap">
- <div class="form-card"><h2>회원 로그인</h2><p class="desc">블록타운 투자회원 전용 서비스입니다.</p>
-  <form id="f"><div class="f"><label>이메일</label><input name="id" type="email" autocomplete="username" required placeholder="name@example.com"></div>
-  <div class="f"><label>비밀번호</label><input name="pw" type="password" autocomplete="current-password" required></div>
-  <label class="chk"><input type="checkbox" name="save">이메일 저장</label>
-  <div class="help err" id="err" style="min-height:20px"></div>
-  <button class="btn btn-p btn-lg" style="width:100%">로그인</button></form>
-  <div class="links"><a href="#" id="findId">아이디 찾기</a>|<a href="#" id="findPw">비밀번호 찾기</a>|<a href="join.html"><b>회원가입</b></a></div>
-  <div style="text-align:center;margin-top:26px;color:var(--sub);font-size:13.5px">간편계정으로 로그인</div>
-  <div class="sns"><button class="kakao" data-sns>카카오 로그인</button><button class="naver" data-sns>네이버 로그인</button></div>
- </div></div></section>
-<div id="ft"></div>
-<script>document.addEventListener('DOMContentLoaded',()=>BT.whenReady(()=>{
- if(BT.backend && BT.me()){ location.href=BT.qs('next')||'mypage.html'; return; }
- const f=BT.$('#f'); const sv=localStorage.getItem('bt_saveid'); if(sv){f.id.value=sv;f.save.checked=true;}
- f.onsubmit=async e=>{e.preventDefault(); BT.$('#err').textContent='';
-  const er=await Promise.resolve(BT.login(f.id.value.trim(),f.pw.value));
-  if(er){BT.$('#err').textContent=er;return;}
-  f.save.checked?localStorage.setItem('bt_saveid',f.id.value.trim()):localStorage.removeItem('bt_saveid');
-  location.href=BT.qs('next')||'mypage.html'; };
- BT.$$('[data-sns]').forEach(b=>b.onclick=()=>BT.toast('간편 로그인은 실제 서비스 오픈 시 카카오/네이버 API 연동 후 제공됩니다.'));
- BT.$('#findId').onclick=e=>{e.preventDefault();BT.modal(`<h2>아이디 찾기</h2><div class="f"><label>이름</label><input id="fn"></div><div class="f"><label>휴대폰 번호</label><input id="fp" placeholder="010-0000-0000"></div><button class="btn btn-p" id="fgo">찾기</button><p id="fr" class="mt16"></p>`);
-  BT.$('#fgo').onclick=()=>{const u=BT.users().find(x=>x.name===BT.$('#fn').value.trim()&&x.phone.replace(/-/g,'')===BT.$('#fp').value.replace(/-/g,''));BT.$('#fr').innerHTML=u?`회원님의 아이디는 <b>${BT.esc(u.id.slice(0,Math.max(2,u.id.length-2)))}**</b> 입니다.`:'일치하는 회원 정보가 없습니다.';};};
- BT.$('#findPw').onclick=e=>{e.preventDefault();BT.modal(`<h2>비밀번호 찾기</h2><div class="f"><label>아이디</label><input id="pi"></div><div class="f"><label>휴대폰 번호</label><input id="pp"></div><button class="btn btn-p" id="pgo">임시 비밀번호 발급</button><p id="pr" class="mt16"></p>`);
-  BT.$('#pgo').onclick=()=>{const u=BT.users().find(x=>x.id===BT.$('#pi').value.trim()&&x.phone.replace(/-/g,'')===BT.$('#pp').value.replace(/-/g,''));if(!u){BT.$('#pr').textContent='일치하는 회원 정보가 없습니다.';return;}const t='bt'+Math.random().toString(36).slice(2,8);u.pw=BT.hash(t);BT.saveUser(u);BT.$('#pr').innerHTML=`임시 비밀번호: <b>${t}</b><br><small>로그인 후 비밀번호를 변경해 주세요.</small>`;};};
-}));</script></body></html>
+<style>
+  @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css');
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    min-height:100vh;display:flex;align-items:center;justify-content:center;
+    font-family:Pretendard,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;
+    background:linear-gradient(160deg,#061542 0%,#0d2a78 55%,#1f56d6 100%);
+    color:#111a2e;padding:32px 20px;-webkit-font-smoothing:antialiased;word-break:keep-all;
+  }
+  .card{
+    width:100%;max-width:560px;background:#fff;border-radius:20px;padding:48px 40px;
+    box-shadow:0 20px 50px rgba(0,0,0,.25);text-align:center;
+  }
+  .brand{display:flex;flex-direction:column;align-items:center;line-height:1.15;margin-bottom:28px}
+  .brand b{font-size:22px;font-weight:900;color:#071B53;letter-spacing:-.3px}
+  .brand small{font-size:13px;color:#5b6577;margin-top:6px;font-weight:600}
+  h1{font-size:28px;font-weight:900;color:#071B53;letter-spacing:-.6px;margin-bottom:16px}
+  p{font-size:16.5px;color:#5b6577;line-height:1.7}
+  .contact{margin-top:28px;padding-top:22px;border-top:1px solid #e3e8f1;font-size:15px;color:#5b6577}
+  .contact a{color:#1f56d6;font-weight:700;text-decoration:none}
+  .contact a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+  <main class="card">
+    <div class="brand"><b>BLOCK TOWN</b><small>블록타운</small></div>
+    <h1>서비스 점검 중입니다</h1>
+    <p>더 나은 서비스를 위해 잠시 사이트를 점검하고 있습니다. 이용에 불편을 드려 죄송합니다.</p>
+    <p class="contact">문의: <a href="mailto:771703@naver.com">771703@naver.com</a></p>
+  </main>
+</body>
+</html>
